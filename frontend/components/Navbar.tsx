@@ -1,10 +1,18 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { Bell, RefreshCw, LogOut, Sparkles, CheckCircle2, AlertOctagon } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
-import Link from 'next/link';
+import React, { useState, useEffect } from "react";
+import {
+  Bell,
+  RefreshCw,
+  LogOut,
+  Sparkles,
+  CheckCircle2,
+  AlertOctagon,
+  KeyRound,
+} from "lucide-react"; // CHANGED: KeyRound
+import { useAuth } from "../context/AuthContext";
+import { api } from "../services/api";
+import Link from "next/link";
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
@@ -12,11 +20,13 @@ export const Navbar: React.FC = () => {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
-  const [reorderSuccessMsg, setReorderSuccessMsg] = useState<string | null>(null);
+  const [reorderSuccessMsg, setReorderSuccessMsg] = useState<string | null>(
+    null,
+  );
 
   const fetchNotifications = async () => {
     try {
-      const res = await api.get('/notifications');
+      const res = await api.get("/notifications");
       setNotifications(res.data.data || []);
       setUnreadCount(res.data.unreadCount || 0);
     } catch (e) {
@@ -34,12 +44,17 @@ export const Navbar: React.FC = () => {
     setIsReordering(true);
     setReorderSuccessMsg(null);
     try {
-      const res = await api.post('/purchase-orders/auto-recommend');
-      setReorderSuccessMsg(res.data.message || 'Auto-reordering analysis finished.');
+      const res = await api.post("/purchase-orders/auto-recommend");
+      setReorderSuccessMsg(
+        res.data.message || "Auto-reordering analysis finished.",
+      );
       fetchNotifications();
       setTimeout(() => setReorderSuccessMsg(null), 6000);
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Error executing automated reordering sweep');
+      alert(
+        err.response?.data?.message ||
+          "Error executing automated reordering sweep",
+      );
     } finally {
       setIsReordering(false);
     }
@@ -47,7 +62,7 @@ export const Navbar: React.FC = () => {
 
   const markAllRead = async () => {
     try {
-      await api.put('/notifications/mark-all-read');
+      await api.put("/notifications/mark-all-read");
       setUnreadCount(0);
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     } catch (e) {
@@ -66,7 +81,9 @@ export const Navbar: React.FC = () => {
           </span>
         </div>
         <span className="text-slate-300">|</span>
-        <span className="text-xs text-slate-500 font-medium">Enterprise Warehouse ERP Suite</span>
+        <span className="text-xs text-slate-500 font-medium">
+          Enterprise Warehouse ERP Suite
+        </span>
       </div>
 
       {/* Right Action Icons & Controls */}
@@ -78,8 +95,12 @@ export const Navbar: React.FC = () => {
           className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-all shadow-xs disabled:opacity-50"
           title="Run instantaneous inventory scan and generate PO draft recommendations"
         >
-          <Sparkles className={`w-3.5 h-3.5 ${isReordering ? 'animate-spin text-blue-600' : 'text-blue-600'}`} />
-          <span>{isReordering ? 'Evaluating Inventory...' : 'Trigger Reorder Scan'}</span>
+          <Sparkles
+            className={`w-3.5 h-3.5 ${isReordering ? "animate-spin text-blue-600" : "text-blue-600"}`}
+          />
+          <span>
+            {isReordering ? "Evaluating Inventory..." : "Trigger Reorder Scan"}
+          </span>
         </button>
 
         {/* Notifications Popover */}
@@ -92,7 +113,7 @@ export const Navbar: React.FC = () => {
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
               <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
-                {unreadCount > 9 ? '9+' : unreadCount}
+                {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
@@ -100,7 +121,9 @@ export const Navbar: React.FC = () => {
           {showNotifications && (
             <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-xl py-2 z-50">
               <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                <span className="font-semibold text-xs text-slate-800">System Notifications</span>
+                <span className="font-semibold text-xs text-slate-800">
+                  System Notifications
+                </span>
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllRead}
@@ -112,24 +135,30 @@ export const Navbar: React.FC = () => {
               </div>
               <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
                 {notifications.length === 0 ? (
-                  <div className="p-4 text-center text-xs text-slate-400">No recent notifications</div>
+                  <div className="p-4 text-center text-xs text-slate-400">
+                    No recent notifications
+                  </div>
                 ) : (
                   notifications.map((n) => (
                     <div
                       key={n._id}
                       className={`p-3 text-xs transition-colors ${
-                        n.read ? 'bg-white' : 'bg-blue-50/50 font-medium'
+                        n.read ? "bg-white" : "bg-blue-50/50 font-medium"
                       }`}
                     >
                       <div className="flex items-start gap-2">
-                        {n.type === 'ALERT' ? (
+                        {n.type === "ALERT" ? (
                           <AlertOctagon className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
                         ) : (
                           <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
                         )}
                         <div>
-                          <p className="text-slate-800 font-semibold text-xs">{n.title}</p>
-                          <p className="text-slate-600 text-[11px] mt-0.5 line-clamp-2">{n.message}</p>
+                          <p className="text-slate-800 font-semibold text-xs">
+                            {n.title}
+                          </p>
+                          <p className="text-slate-600 text-[11px] mt-0.5 line-clamp-2">
+                            {n.message}
+                          </p>
                           {n.link && (
                             <Link
                               href={n.link}
@@ -152,9 +181,21 @@ export const Navbar: React.FC = () => {
         {/* User Role Badge */}
         <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200">
           <div className="text-right">
-            <span className="text-xs font-semibold text-slate-800 block leading-tight">{user?.name}</span>
-            <span className="text-[10px] text-slate-500 block leading-tight">{user?.role}</span>
+            <span className="text-xs font-semibold text-slate-800 block leading-tight">
+              {user?.name}
+            </span>
+            <span className="text-[10px] text-slate-500 block leading-tight">
+              {user?.role}
+            </span>
           </div>
+          {/* NEW: every internal user can change their own password */}
+          <Link
+            href="/account"
+            className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+            title="Account & password"
+          >
+            <KeyRound className="w-4 h-4" />
+          </Link>
           <button
             onClick={logout}
             className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"

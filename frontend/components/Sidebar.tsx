@@ -13,12 +13,17 @@ import {
   BarChart3,
   ShieldCheck,
   Package,
+  Settings, // NEW
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { ADMIN_ROLES } from "../lib/roles"; // NEW
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
   const { user } = useAuth();
+
+  // NEW: only the Super Admin (and the legacy Admin) may open the admin panel
+  const canOpenAdminPanel = !!user && ADMIN_ROLES.includes(user.role);
 
   const navigation = [
     { name: "Executive Dashboard", href: "/", icon: LayoutDashboard },
@@ -54,6 +59,23 @@ export const Sidebar: React.FC = () => {
 
       {/* Navigation Links */}
       <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+        {/* NEW: link back to the admin panel, shown only to admin-level users */}
+        {canOpenAdminPanel && (
+          <>
+            <div className="px-3 pb-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+              Platform
+            </div>
+            <Link
+              href="/admin"
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white"
+            >
+              <Settings className="w-4 h-4 text-slate-400" />
+              <span>Admin Panel</span>
+            </Link>
+            <div className="h-3" />
+          </>
+        )}
+
         <div className="px-3 pb-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
           Core Operations
         </div>

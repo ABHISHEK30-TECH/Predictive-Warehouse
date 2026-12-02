@@ -15,9 +15,17 @@ export interface AuthenticatedRequest extends Request {
 export const ADMIN_ROLES: UserRole[] = ["Super Admin", "Admin"];
 
 // Everyone who works inside the warehouse system (vendors and customers are not included)
-export const INTERNAL_ROLES: UserRole[] = [...ADMIN_ROLES, "Warehouse Manager", "Inventory Staff"];
+export const INTERNAL_ROLES: UserRole[] = [
+  ...ADMIN_ROLES,
+  "Warehouse Manager",
+  "Inventory Staff",
+];
 
-export function authenticate(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+export function authenticate(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): void {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     res.status(401).json({
@@ -41,7 +49,11 @@ export function authenticate(req: AuthenticatedRequest, res: Response, next: Nex
 }
 
 export function authorizeRoles(...allowedRoles: UserRole[]) {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
+  return (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): void => {
     if (!req.user) {
       res.status(401).json({
         success: false,
@@ -66,28 +78,38 @@ export function authorizeRoles(...allowedRoles: UserRole[]) {
 export async function requireActiveAccount(
   req: AuthenticatedRequest,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> {
   try {
     if (!req.user) {
-      res.status(401).json({ success: false, message: "Authentication required." });
+      res
+        .status(401)
+        .json({ success: false, message: "Authentication required." });
       return;
     }
 
-    const user = await User.findById(req.user.id).select("role status supplierId customerId");
+    const user = await User.findById(req.user.id).select(
+      "role status supplierId customerId",
+    );
     if (!user) {
-      res.status(401).json({ success: false, message: "This account no longer exists." });
+      res
+        .status(401)
+        .json({ success: false, message: "This account no longer exists." });
       return;
     }
 
     if (user.role !== req.user.role) {
-      res.status(401).json({ success: false, message: "Your permissions have changed. Please log in again." });
+      res.status(401).json({
+        success: false,
+        message: "Your permissions have changed. Please log in again.",
+      });
       return;
     }
 
     if (user.status !== "Active") {
       res.status(403).json({
         success: false,
+        code: "ACCOUNT_INACTIVE", // NEW
         message:
           user.status === "Pending"
             ? "Your account is waiting for approval."
@@ -101,7 +123,11 @@ export async function requireActiveAccount(
         ? await Supplier.findById(user.supplierId).select("approved active")
         : null;
       if (!supplier || !supplier.approved || !supplier.active) {
-        res.status(403).json({ success: false, message: "Your vendor profile is not approved or is inactive." });
+        res.status(403).json({
+          success: false,
+          code: "ACCOUNT_INACTIVE", // NEW
+          message: "Your vendor profile is not approved or is inactive.",
+        });
         return;
       }
       req.supplierId = String(supplier._id);
@@ -112,7 +138,11 @@ export async function requireActiveAccount(
         ? await OnboardingRequest.findById(user.customerId).select("status")
         : null;
       if (!customer || customer.status !== "active") {
-        res.status(403).json({ success: false, message: "Your company account is not active." });
+        res.status(403).json({
+          success: false,
+          code: "ACCOUNT_INACTIVE", // NEW
+          message: "Your company account is not active.",
+        });
         return;
       }
       req.customerId = String(customer._id);

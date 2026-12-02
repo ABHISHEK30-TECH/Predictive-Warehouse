@@ -1,18 +1,65 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useState } from "react"; // CHANGED: Suspense
+import { useRouter, useSearchParams } from "next/navigation"; // CHANGED: useSearchParams
 import { useAuth } from "../../context/AuthContext";
+import { getErrorMessage } from "../../services/api"; // NEW
+import { getHomePath } from "../../lib/roles"; // NEW
 import { Package, Lock, Mail, ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
-export default function LoginPage() {
+// NEW: all six demo accounts (remove these buttons before real customers use the product)
+const DEMO_PROFILES = [
+  {
+    label: "Super Admin",
+    email: "superadmin@warehouse.local",
+    password: "SuperAdminPass123!",
+    highlight: false,
+  },
+  {
+    label: "Admin",
+    email: "admin@warehouse.local",
+    password: "AdminPass123!",
+    highlight: false,
+  },
+  {
+    label: "Manager",
+    email: "manager@warehouse.local",
+    password: "ManagerPass123!",
+    highlight: true,
+  },
+  {
+    label: "Staff",
+    email: "staff@warehouse.local",
+    password: "StaffPass123!",
+    highlight: false,
+  },
+  {
+    label: "Vendor",
+    email: "vendor@warehouse.local",
+    password: "VendorPass123!",
+    highlight: false,
+  },
+  {
+    label: "Customer",
+    email: "customer@warehouse.local",
+    password: "CustomerPass123!",
+    highlight: false,
+  },
+];
+
+function LoginForm() {
+  // CHANGED: was the default export, now wrapped below
   const router = useRouter();
+  const searchParams = useSearchParams(); // NEW
   const { login } = useAuth();
   const [email, setEmail] = useState("manager@warehouse.local");
   const [password, setPassword] = useState("ManagerPass123!");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  // NEW: set by the API client when a logged-in account gets suspended
+  const wasSuspended = searchParams.get("reason") === "inactive";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,13 +67,10 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await login(email, password);
-      router.push("/");
+      const loggedInUser = await login(email, password); // CHANGED: login returns the user
+      router.push(getHomePath(loggedInUser.role)); // CHANGED: each role goes to its own area
     } catch (err: any) {
-      setError(
-        err.response?.data?.message ||
-          "Login failed. Please check credentials.",
-      );
+      setError(getErrorMessage(err, "Login failed. Please check credentials.")); // CHANGED
     } finally {
       setIsLoading(false);
     }
@@ -53,6 +97,14 @@ export default function LoginPage() {
             Predictive Stockout & Automated Reordering Portal
           </p>
         </div>
+
+        {/* NEW: shown after an automatic logout caused by a suspended account */}
+        {wasSuspended && !error && (
+          <div className="mb-6 p-3.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl">
+            Your account is no longer active. Please contact support if you
+            think this is a mistake.
+          </div>
+        )}
 
         {error && (
           <div className="mb-6 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
@@ -100,9 +152,7 @@ export default function LoginPage() {
             disabled={isLoading}
             className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 transition disabled:opacity-50 mt-2"
           >
-            <span>
-              {isLoading ? "Authenticating..." : "Sign In to Dashboard"}
-            </span>
+            <span>{isLoading ? "Authenticating..." : "Sign In"}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </form>
@@ -114,29 +164,20 @@ export default function LoginPage() {
             <span>Quick 1-Click Demo Profiles</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => fillDemo("admin@warehouse.local", "AdminPass123!")}
-              className="px-2.5 py-2 text-[11px] font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-center transition"
-            >
-              Admin
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                fillDemo("manager@warehouse.local", "ManagerPass123!")
-              }
-              className="px-2.5 py-2 text-[11px] font-medium bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-blue-700 text-center transition"
-            >
-              Manager
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemo("staff@warehouse.local", "StaffPass123!")}
-              className="px-2.5 py-2 text-[11px] font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-center transition"
-            >
-              Staff
-            </button>
+            {DEMO_PROFILES.map((profile) => (
+              <button
+                key={profile.label}
+                type="button"
+                onClick={() => fillDemo(profile.email, profile.password)}
+                className={
+                  profile.highlight
+                    ? "px-2.5 py-2 text-[11px] font-medium bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-blue-700 text-center transition"
+                    : "px-2.5 py-2 text-[11px] font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-center transition"
+                }
+              >
+                {profile.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -161,5 +202,14 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// NEW: useSearchParams must be inside a Suspense boundary, or "next build" fails
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }
