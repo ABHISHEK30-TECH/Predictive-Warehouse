@@ -8,6 +8,9 @@ import { getHomePath } from "../../lib/roles"; // NEW
 import { Package, Lock, Mail, ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
+// Demo buttons exist only on your own computer: add NEXT_PUBLIC_SHOW_DEMO=true to frontend/.env.local.
+// Do not set this variable on Vercel.
+const SHOW_DEMO = process.env.NEXT_PUBLIC_SHOW_DEMO === "true";
 // NEW: all six demo accounts (remove these buttons before real customers use the product)
 const DEMO_PROFILES = [
   {
@@ -53,8 +56,10 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams(); // NEW
   const { login } = useAuth();
-  const [email, setEmail] = useState("manager@warehouse.local");
-  const [password, setPassword] = useState("ManagerPass123!");
+  const [email, setEmail] = useState(
+    SHOW_DEMO ? "manager@warehouse.local" : "",
+  );
+  const [password, setPassword] = useState(SHOW_DEMO ? "ManagerPass123!" : "");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -158,28 +163,30 @@ function LoginForm() {
         </form>
 
         {/* Quick Demo Credentials Fill Buttons */}
-        <div className="mt-8 pt-6 border-t border-slate-100">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mb-2">
-            <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
-            <span>Quick 1-Click Demo Profiles</span>
+        {SHOW_DEMO && (
+          <div className="mt-8 pt-6 border-t border-slate-100">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mb-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
+              <span>Quick 1-Click Demo Profiles</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {DEMO_PROFILES.map((profile) => (
+                <button
+                  key={profile.label}
+                  type="button"
+                  onClick={() => fillDemo(profile.email, profile.password)}
+                  className={
+                    profile.highlight
+                      ? "px-2.5 py-2 text-[11px] font-medium bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-blue-700 text-center transition"
+                      : "px-2.5 py-2 text-[11px] font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-center transition"
+                  }
+                >
+                  {profile.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-2">
-            {DEMO_PROFILES.map((profile) => (
-              <button
-                key={profile.label}
-                type="button"
-                onClick={() => fillDemo(profile.email, profile.password)}
-                className={
-                  profile.highlight
-                    ? "px-2.5 py-2 text-[11px] font-medium bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-blue-700 text-center transition"
-                    : "px-2.5 py-2 text-[11px] font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-center transition"
-                }
-              >
-                {profile.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
 
         <div className="mt-6 text-center text-xs text-slate-500">
           Need a new warehouse staff account?{" "}
