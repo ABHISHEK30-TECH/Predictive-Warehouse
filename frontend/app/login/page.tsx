@@ -1,69 +1,62 @@
 "use client";
 
-import React, { Suspense, useState } from "react"; // CHANGED: Suspense
-import { useRouter, useSearchParams } from "next/navigation"; // CHANGED: useSearchParams
+import React, { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
-import { getErrorMessage } from "../../services/api"; // NEW
-import { getHomePath } from "../../lib/roles"; // NEW
-import { Package, Lock, Mail, ArrowRight, ShieldCheck } from "lucide-react";
+import { getErrorMessage } from "../../services/api";
+import { getHomePath } from "../../lib/roles";
+import { PasswordInput } from "../../components/PasswordInput";
+import { AuthBackdrop } from "../../components/AuthBackdrop";
+import { Package, Mail, ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
-// Demo buttons exist only on your own computer: add NEXT_PUBLIC_SHOW_DEMO=true to frontend/.env.local.
-// Do not set this variable on Vercel.
+// Demo buttons exist only on your own computer (or on a separate demo site with a throwaway database):
+// add NEXT_PUBLIC_SHOW_DEMO=true there. Do NOT set this variable on the real live site.
 const SHOW_DEMO = process.env.NEXT_PUBLIC_SHOW_DEMO === "true";
-// NEW: all six demo accounts (remove these buttons before real customers use the product)
+
+// Four demo profiles with a short caption each (the Admin and Staff demo accounts still exist in the seed)
 const DEMO_PROFILES = [
   {
     label: "Super Admin",
+    hint: "Platform owner",
     email: "superadmin@warehouse.local",
     password: "SuperAdminPass123!",
-    highlight: false,
-  },
-  {
-    label: "Admin",
-    email: "admin@warehouse.local",
-    password: "AdminPass123!",
-    highlight: false,
   },
   {
     label: "Manager",
+    hint: "Warehouse team",
     email: "manager@warehouse.local",
     password: "ManagerPass123!",
-    highlight: true,
-  },
-  {
-    label: "Staff",
-    email: "staff@warehouse.local",
-    password: "StaffPass123!",
-    highlight: false,
   },
   {
     label: "Vendor",
+    hint: "Supplier portal",
     email: "vendor@warehouse.local",
     password: "VendorPass123!",
-    highlight: false,
   },
   {
     label: "Customer",
+    hint: "Client portal",
     email: "customer@warehouse.local",
     password: "CustomerPass123!",
-    highlight: false,
   },
 ];
 
 function LoginForm() {
-  // CHANGED: was the default export, now wrapped below
   const router = useRouter();
-  const searchParams = useSearchParams(); // NEW
+  const searchParams = useSearchParams();
   const { login } = useAuth();
   const [email, setEmail] = useState(
     SHOW_DEMO ? "manager@warehouse.local" : "",
   );
   const [password, setPassword] = useState(SHOW_DEMO ? "ManagerPass123!" : "");
+  const [selectedDemo, setSelectedDemo] = useState<string | null>(
+    SHOW_DEMO ? "Manager" : null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // NEW: set by the API client when a logged-in account gets suspended
+  // Set by the API client when a logged-in account gets suspended
   const wasSuspended = searchParams.get("reason") === "inactive";
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -72,24 +65,26 @@ function LoginForm() {
     setIsLoading(true);
 
     try {
-      const loggedInUser = await login(email, password); // CHANGED: login returns the user
-      router.push(getHomePath(loggedInUser.role)); // CHANGED: each role goes to its own area
+      const loggedInUser = await login(email, password);
+      router.push(getHomePath(loggedInUser.role));
     } catch (err: any) {
-      setError(getErrorMessage(err, "Login failed. Please check credentials.")); // CHANGED
+      setError(getErrorMessage(err, "Login failed. Please check credentials."));
     } finally {
       setIsLoading(false);
     }
   };
 
-  const fillDemo = (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
+  const fillDemo = (profile: (typeof DEMO_PROFILES)[number]) => {
+    setEmail(profile.email);
+    setPassword(profile.password);
+    setSelectedDemo(profile.label); // the clicked button stays highlighted
     setError(null);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8 border border-slate-100">
+    <div className="relative overflow-hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950">
+      <AuthBackdrop />
+      <div className="relative z-10 max-w-md w-full bg-white rounded-2xl shadow-2xl p-8 border border-slate-100">
         {/* Brand header */}
         <div className="text-center mb-8">
           <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg shadow-blue-500/30 mb-4">
@@ -103,7 +98,6 @@ function LoginForm() {
           </p>
         </div>
 
-        {/* NEW: shown after an automatic logout caused by a suspended account */}
         {wasSuspended && !error && (
           <div className="mb-6 p-3.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl">
             Your account is no longer active. Please contact support if you
@@ -127,9 +121,13 @@ function LoginForm() {
               <input
                 type="email"
                 required
+                autoComplete="username"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@warehouse.local"
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setSelectedDemo(null); // typing by hand clears the demo highlight
+                }}
+                placeholder="name@company.com"
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
               />
             </div>
@@ -139,17 +137,19 @@ function LoginForm() {
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Password
             </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
-              />
-            </div>
+            <PasswordInput
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setSelectedDemo(null);
+              }}
+              placeholder="••••••••"
+            />
+            <p className="text-[11px] text-slate-400 mt-1.5">
+              Forgot your password? Ask your administrator to reset it.
+            </p>
           </div>
 
           <button
@@ -162,39 +162,53 @@ function LoginForm() {
           </button>
         </form>
 
-        {/* Quick Demo Credentials Fill Buttons */}
         {SHOW_DEMO && (
           <div className="mt-8 pt-6 border-t border-slate-100">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mb-2">
               <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
-              <span>Quick 1-Click Demo Profiles</span>
+              <span>Demo accounts (not for real use)</span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              {DEMO_PROFILES.map((profile) => (
-                <button
-                  key={profile.label}
-                  type="button"
-                  onClick={() => fillDemo(profile.email, profile.password)}
-                  className={
-                    profile.highlight
-                      ? "px-2.5 py-2 text-[11px] font-medium bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-blue-700 text-center transition"
-                      : "px-2.5 py-2 text-[11px] font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-center transition"
-                  }
-                >
-                  {profile.label}
-                </button>
-              ))}
+            <div className="grid grid-cols-2 gap-2">
+              {DEMO_PROFILES.map((profile) => {
+                const active = selectedDemo === profile.label;
+                return (
+                  <button
+                    key={profile.label}
+                    type="button"
+                    onClick={() => fillDemo(profile)}
+                    aria-pressed={active}
+                    className={
+                      active
+                        ? "px-3 py-2.5 text-left bg-blue-50 border border-blue-300 rounded-lg transition"
+                        : "px-3 py-2.5 text-left bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition"
+                    }
+                  >
+                    <span
+                      className={
+                        active
+                          ? "block text-[11px] font-semibold text-blue-700"
+                          : "block text-[11px] font-semibold text-slate-700"
+                      }
+                    >
+                      {profile.label}
+                    </span>
+                    <span className="block text-[10px] text-slate-400">
+                      {profile.hint}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
         <div className="mt-6 text-center text-xs text-slate-500">
-          Need a new warehouse staff account?{" "}
+          Need a staff account?{" "}
           <Link
             href="/register"
             className="text-blue-600 font-semibold hover:underline"
           >
-            Register here
+            Request one
           </Link>
         </div>
 
@@ -212,7 +226,7 @@ function LoginForm() {
   );
 }
 
-// NEW: useSearchParams must be inside a Suspense boundary, or "next build" fails
+// useSearchParams must be inside a Suspense boundary, or "next build" fails
 export default function LoginPage() {
   return (
     <Suspense fallback={null}>

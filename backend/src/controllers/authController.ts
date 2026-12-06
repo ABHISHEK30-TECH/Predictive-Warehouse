@@ -2,17 +2,34 @@ import { Request, Response } from "express";
 import { User, UserRole } from "../models/User.js";
 import { generateToken } from "../utils/jwt.js";
 import { AuthenticatedRequest } from "../middleware/auth.js";
+import { Notification } from "../models/Notification.js";
 
 export class AuthController {
   public static async register(req: Request, res: Response): Promise<void> {
     try {
-      const { name, email, password, department } = req.body; // CHANGED: 'role' is no longer read from the client
+      const { name, email, password, department } = req.body;
 
       if (!name || !email || !password) {
-        res.status(400).json({
-          success: false,
-          message: "Name, email, and password are required",
-        });
+        res
+          .status(400)
+          .json({
+            success: false,
+            message: "Name, email, and password are required",
+          });
+        return;
+      }
+
+      if (
+        typeof password !== "string" ||
+        password.length < 8 ||
+        password.length > 72
+      ) {
+        res
+          .status(400)
+          .json({
+            success: false,
+            message: "Password must be between 8 and 72 characters",
+          });
         return;
       }
 
@@ -20,15 +37,16 @@ export class AuthController {
         email: email.toLowerCase().trim(),
       });
       if (existing) {
-        res.status(400).json({
-          success: false,
-          message: "A user with this email address already exists",
-        });
+        res
+          .status(400)
+          .json({
+            success: false,
+            message: "A user with this email address already exists",
+          });
         return;
       }
 
-      // CHANGED: public registration can only create the lowest internal role.
-      // Admin / Super Admin / Vendor / Customer accounts are created by the seed script or by a Super Admin.
+      // Public registration only creates the lowest internal role, and the account must be approved first.
       const userRole: UserRole = "Inventory Staff";
 
       const user = await User.create({
@@ -36,35 +54,45 @@ export class AuthController {
         email: email.toLowerCase().trim(),
         password,
         role: userRole,
+        status: "Pending",
         department: department || "Warehouse Operations",
       });
 
-      const token = generateToken({
-        id: user._id.toString(),
-        email: user.email,
-        name: user.name,
-        role: user.role,
-      });
+      // A failed notification must never break the registration
+      try {
+        await Notification.create({
+          title: "New registration waiting for approval",
+          message: `${user.name} (${user.email}) asked for an account.`,
+          type: "WARNING",
+          link: "/admin/users?status=Pending",
+        });
+      } catch (e) {
+        console.error("Could not create the registration notification:", e);
+      }
 
+      // No token: the person cannot sign in until an administrator approves the account
       res.status(201).json({
         success: true,
-        message: "Registration successful",
+        message:
+          "Account created. An administrator must approve it before you can sign in.",
         data: {
-          token,
           user: {
             id: user._id,
             name: user.name,
             email: user.email,
             role: user.role,
+            status: user.status,
             department: user.department,
           },
         },
       });
     } catch (err: any) {
-      res.status(500).json({
-        success: false,
-        message: err.message || "Registration failed",
-      });
+      res
+        .status(500)
+        .json({
+          success: false,
+          message: err.message || "Registration failed",
+        });
     }
   }
 
@@ -180,33 +208,27 @@ export class AuthController {
         !currentPassword ||
         !newPassword
       ) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "Current password and new password are required",
-          });
+        res.status(400).json({
+          success: false,
+          message: "Current password and new password are required",
+        });
         return;
       }
 
       // 72 is the real limit of bcrypt: longer passwords are silently cut, so we refuse them
       if (newPassword.length < 8 || newPassword.length > 72) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "New password must be between 8 and 72 characters",
-          });
+        res.status(400).json({
+          success: false,
+          message: "New password must be between 8 and 72 characters",
+        });
         return;
       }
 
       if (newPassword === currentPassword) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "New password must be different from the current password",
-          });
+        res.status(400).json({
+          success: false,
+          message: "New password must be different from the current password",
+        });
         return;
       }
 
@@ -240,12 +262,10 @@ export class AuthController {
         .status(200)
         .json({ success: true, message: "Password changed successfully" });
     } catch (err: any) {
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: err.message || "Could not change password",
-        });
+      res.status(500).json({
+        success: false,
+        message: err.message || "Could not change password",
+      });
     }
   }
 }

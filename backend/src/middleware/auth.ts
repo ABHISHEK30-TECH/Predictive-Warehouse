@@ -11,7 +11,7 @@ export interface AuthenticatedRequest extends Request {
 }
 
 // One place that defines "who counts as an admin".
-// After the Atlas migration (Admin -> Super Admin), remove 'Admin' here.
+// After every old Admin account was moved to Super Admin, remove "Admin" here.
 export const ADMIN_ROLES: UserRole[] = ["Super Admin", "Admin"];
 
 // Everyone who works inside the warehouse system (vendors and customers are not included)
@@ -74,7 +74,8 @@ export function authorizeRoles(...allowedRoles: UserRole[]) {
   };
 }
 
-// Use this on /vendor and /customer routes only (after authenticate + authorizeRoles)
+// For /vendor and /customer routes (after authenticate + authorizeRoles).
+// It also sets req.supplierId or req.customerId from the database.
 export async function requireActiveAccount(
   req: AuthenticatedRequest,
   res: Response,
@@ -99,19 +100,22 @@ export async function requireActiveAccount(
     }
 
     if (user.role !== req.user.role) {
-      res.status(401).json({
-        success: false,
-        message: "Your permissions have changed. Please log in again.",
-      });
+      res
+        .status(401)
+        .json({
+          success: false,
+          message: "Your permissions have changed. Please log in again.",
+        });
       return;
     }
 
-    if (user.status !== "Active") {
+    const status = user.status ?? "Active";
+    if (status !== "Active") {
       res.status(403).json({
         success: false,
-        code: "ACCOUNT_INACTIVE", // NEW
+        code: "ACCOUNT_INACTIVE",
         message:
-          user.status === "Pending"
+          status === "Pending"
             ? "Your account is waiting for approval."
             : "Your account has been suspended. Please contact support.",
       });
@@ -125,7 +129,7 @@ export async function requireActiveAccount(
       if (!supplier || !supplier.approved || !supplier.active) {
         res.status(403).json({
           success: false,
-          code: "ACCOUNT_INACTIVE", // NEW
+          code: "ACCOUNT_INACTIVE",
           message: "Your vendor profile is not approved or is inactive.",
         });
         return;
@@ -140,12 +144,65 @@ export async function requireActiveAccount(
       if (!customer || customer.status !== "active") {
         res.status(403).json({
           success: false,
-          code: "ACCOUNT_INACTIVE", // NEW
+          code: "ACCOUNT_INACTIVE",
           message: "Your company account is not active.",
         });
         return;
       }
       req.customerId = String(customer._id);
+    }
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+// For /admin and the warehouse routes. It compares the token with the database, so a suspended account,
+// or an account whose role was changed, loses access at the next request.
+export async function requireCurrentAccount(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!req.user) {
+      res
+        .status(401)
+        .json({ success: false, message: "Authentication required." });
+      return;
+    }
+
+    const user = await User.findById(req.user.id).select("role status");
+    if (!user) {
+      res
+        .status(401)
+        .json({ success: false, message: "This account no longer exists." });
+      return;
+    }
+
+    if (user.role !== req.user.role) {
+      res
+        .status(401)
+        .json({
+          success: false,
+          message: "Your permissions have changed. Please log in again.",
+        });
+      return;
+    }
+
+    // Old accounts that were created before the status field existed count as active
+    const status = user.status ?? "Active";
+    if (status !== "Active") {
+      res.status(403).json({
+        success: false,
+        code: "ACCOUNT_INACTIVE",
+        message:
+          status === "Pending"
+            ? "Your account is waiting for approval."
+            : "Your account has been suspended. Please contact support.",
+      });
+      return;
     }
 
     next();

@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { AdminController } from '../controllers/adminController.js';
-import { authenticate, authorizeRoles, ADMIN_ROLES } from '../middleware/auth.js';
+import { authenticate, authorizeRoles, requireCurrentAccount, ADMIN_ROLES } from '../middleware/auth.js';
 
 const router = Router();
 
-// Every admin route requires a logged-in admin-level user (Super Admin, or the legacy Admin)
-router.use(authenticate, authorizeRoles(...ADMIN_ROLES));
+// Every admin route requires a logged-in admin-level user whose account is still current
+router.use(authenticate, authorizeRoles(...ADMIN_ROLES), requireCurrentAccount);
 
 // Overview
 router.get('/overview', AdminController.getOverview);
@@ -25,6 +25,7 @@ router.patch('/vendors/:id/reactivate', AdminController.reactivateVendor);
 // Users
 router.get('/users', AdminController.listUsers);
 router.patch('/users/:id/status', AdminController.updateUserStatus);
+router.patch('/users/:id/role', AdminController.updateUserRole);
 router.post('/users/:id/reset-password', AdminController.resetUserPassword);
 
 // Support requests

@@ -353,12 +353,13 @@ if (demo) {
   );
 }
 
-// 8. Auth rules
-console.log("\n8. Auth rules");
+// 8. Auth rules, approval and roles
+console.log("\n8. Auth rules, approval and roles");
+const regEmail = `smoke${Date.now()}@test.local`;
 const reg = await call("POST", "/api/auth/register", {
   body: {
     name: "Smoke Tester",
-    email: `smoke${Date.now()}@test.local`,
+    email: regEmail,
     password: "Passw0rd123",
     role: "Admin",
   },
@@ -366,6 +367,65 @@ const reg = await call("POST", "/api/auth/register", {
 check(
   "public register ignores the requested role",
   reg.status === 201 && reg.json?.data?.user?.role === "Inventory Staff",
+);
+check(
+  "registration returns no token and the account is Pending",
+  !reg.json?.data?.token && reg.json?.data?.user?.status === "Pending",
+);
+await expectStatus(
+  "pending account cannot log in -> 403",
+  call("POST", "/api/auth/login", {
+    body: { email: regEmail, password: "Passw0rd123" },
+  }),
+  403,
+);
+const regUserId = reg.json?.data?.user?.id;
+await expectStatus(
+  "super admin approves it -> 200",
+  call("PATCH", `/api/admin/users/${regUserId}/status`, {
+    token: t("superadmin"),
+    body: { status: "Active" },
+  }),
+  200,
+);
+await expectStatus(
+  "approved account can log in -> 200",
+  call("POST", "/api/auth/login", {
+    body: { email: regEmail, password: "Passw0rd123" },
+  }),
+  200,
+);
+await expectStatus(
+  "super admin changes its role -> 200",
+  call("PATCH", `/api/admin/users/${regUserId}/role`, {
+    token: t("superadmin"),
+    body: { role: "Warehouse Manager" },
+  }),
+  200,
+);
+await expectStatus(
+  "legacy admin cannot give the Super Admin role -> 403",
+  call("PATCH", `/api/admin/users/${regUserId}/role`, {
+    token: t("admin"),
+    body: { role: "Super Admin" },
+  }),
+  403,
+);
+await expectStatus(
+  "nobody can change their own role -> 400",
+  call("PATCH", `/api/admin/users/${sessions.superadmin.user.id}/role`, {
+    token: t("superadmin"),
+    body: { role: "Inventory Staff" },
+  }),
+  400,
+);
+await expectStatus(
+  "a vendor login cannot get an internal role -> 400",
+  call("PATCH", `/api/admin/users/${sessions.vendor.user.id}/role`, {
+    token: t("superadmin"),
+    body: { role: "Inventory Staff" },
+  }),
+  400,
 );
 await expectStatus(
   "wrong current password -> 400",

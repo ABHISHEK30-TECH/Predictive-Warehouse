@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
 import { api, getErrorMessage } from "../../../services/api";
@@ -54,11 +55,25 @@ const STATUS_TONE: Record<AccountStatus, Tone> = {
 const selectClass =
   "px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500";
 
-export default function AdminUsersPage() {
+// The roles that can be given from this page (the backend checks the same rules)
+function roleOptions(current: UserRole, iAmSuperAdmin: boolean): UserRole[] {
+  const options: UserRole[] = [
+    ...(iAmSuperAdmin ? (["Super Admin"] as UserRole[]) : []),
+    "Warehouse Manager",
+    "Inventory Staff",
+  ];
+  return options.includes(current) ? options : [current, ...options];
+}
+
+function UsersList() {
   const { user: me } = useAuth();
+  const searchParams = useSearchParams();
+  const initialStatus = searchParams.get("status") ?? "";
 
   const [role, setRole] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(
+    STATUSES.includes(initialStatus as AccountStatus) ? initialStatus : "",
+  );
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -102,13 +117,26 @@ export default function AdminUsersPage() {
     if (
       next === "Suspended" &&
       !window.confirm(
-        `Suspend ${u.name}? They are signed out on their next request.`,
+        `Suspend ${u.name}? They lose access at their next request.`,
       )
     ) {
       return;
     }
     run(u._id, async () => {
       await api.patch(`/admin/users/${u._id}/status`, { status: next });
+    });
+  };
+
+  const changeRole = (u: ManagedUser, next: UserRole) => {
+    if (next === u.role) return;
+    if (
+      !window.confirm(
+        `Change the role of ${u.name} from ${u.role} to ${next}? They must sign in again.`,
+      )
+    )
+      return;
+    run(u._id, async () => {
+      await api.patch(`/admin/users/${u._id}/role`, { role: next });
     });
   };
 
@@ -138,7 +166,7 @@ export default function AdminUsersPage() {
     <div>
       <PageHeader
         title="Users"
-        subtitle="Every login on the platform. Suspend an account, or reset a forgotten password."
+        subtitle="Every login on the platform. Approve new registrations, change roles, suspend accounts, or reset a forgotten password."
       />
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -169,7 +197,7 @@ export default function AdminUsersPage() {
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {s === "Pending" ? "Pending (waiting for approval)" : s}
             </option>
           ))}
         </select>
@@ -187,9 +215,9 @@ export default function AdminUsersPage() {
       </div>
 
       <p className="text-[11px] text-slate-400 mb-4">
-        A vendor or customer login also depends on its company: reactivating the
-        login does not help while the company itself is suspended (use the
-        Vendors or Customers page for that).
+        Pending accounts cannot sign in: Approve lets them in, Suspend rejects
+        the request. A vendor or customer login also depends on its company, so
+        use the Vendors or Customers page for that.
       </p>
 
       {error && <ErrorBanner message={error} onRetry={reload} />}
@@ -218,6 +246,9 @@ export default function AdminUsersPage() {
                 const isMe = u._id === me?.id;
                 const adminLevel = ADMIN_ROLES.includes(u.role);
                 const canManage = !isMe && (!adminLevel || iAmSuperAdmin);
+                const canChangeRole =
+                  canManage && u.role !== "Vendor" && u.role !== "Customer";
+                const userStatus: AccountStatus = u.status ?? "Active";
 
                 return (
                   <tr key={u._id} className="hover:bg-slate-50">
@@ -230,12 +261,27 @@ export default function AdminUsersPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge tone={ROLE_TONE[u.role]}>{u.role}</Badge>
+                      {canChangeRole ? (
+                        <select
+                          value={u.role}
+                          disabled={busy}
+                          onChange={(e) =>
+                            changeRole(u, e.target.value as UserRole)
+                          }
+                          className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                          {roleOptions(u.role, iAmSuperAdmin).map((r) => (
+                            <option key={r} value={r}>
+                              {r}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <Badge tone={ROLE_TONE[u.role]}>{u.role}</Badge>
+                      )}
                     </td>
                     <td className="px-4 py-3">
-                      <Badge tone={STATUS_TONE[u.status ?? "Active"]}>
-                        {u.status ?? "Active"}
-                      </Badge>
+                      <Badge tone={STATUS_TONE[userStatus]}>{userStatus}</Badge>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{u.department}</td>
                     <td className="px-4 py-3 text-slate-600">
@@ -255,7 +301,7 @@ export default function AdminUsersPage() {
                         )}
                         {canManage && (
                           <>
-                            {u.status === "Suspended" && (
+                            {userStatus === "Suspended" && (
                               <button
                                 type="button"
                                 className={buttonClass()}
@@ -265,7 +311,7 @@ export default function AdminUsersPage() {
                                 Reactivate
                               </button>
                             )}
-                            {u.status === "Pending" && (
+                            {userStatus === "Pending" && (
                               <button
                                 type="button"
                                 className={buttonClass("primary")}
@@ -275,14 +321,16 @@ export default function AdminUsersPage() {
                                 Approve
                               </button>
                             )}
-                            {u.status !== "Suspended" && (
+                            {userStatus !== "Suspended" && (
                               <button
                                 type="button"
                                 className={buttonClass("danger")}
                                 disabled={busy}
                                 onClick={() => setUserStatus(u, "Suspended")}
                               >
-                                Suspend
+                                {userStatus === "Pending"
+                                  ? "Reject"
+                                  : "Suspend"}
                               </button>
                             )}
                             <button
@@ -315,5 +363,14 @@ export default function AdminUsersPage() {
         />
       )}
     </div>
+  );
+}
+
+// useSearchParams must be inside a Suspense boundary, or "next build" fails
+export default function AdminUsersPage() {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <UsersList />
+    </Suspense>
   );
 }

@@ -6,7 +6,15 @@ import { Supplier } from "../models/Supplier.js";
 import { PurchaseOrder } from "../models/PurchaseOrder.js";
 import OnboardingRequest from "../models/OnboardingRequest.js";
 import { AuthenticatedRequest, ADMIN_ROLES } from "../middleware/auth.js";
-import { SupportRequest } from '../models/SupportRequest.js';
+import { SupportRequest } from "../models/SupportRequest.js";
+
+// Roles that can be given from the Users page. Vendor and Customer logins are tied to a company record,
+// and the old "Admin" role cannot be given any more (it can only be moved to Super Admin).
+const ASSIGNABLE_ROLES: UserRole[] = [
+  "Super Admin",
+  "Warehouse Manager",
+  "Inventory Staff",
+];
 
 // 12-character random password, shown to the Super Admin only once
 function generateTempPassword(): string {
@@ -53,6 +61,7 @@ export class AdminController {
         suspendedVendors,
         ordersAwaitingVendor,
         usersByRole,
+        pendingUsers, // NEW
       ] = await Promise.all([
         OnboardingRequest.countDocuments({ status: "new" }),
         OnboardingRequest.countDocuments({ status: "contacted" }),
@@ -67,6 +76,7 @@ export class AdminController {
           supplierStatus: "PENDING",
         }),
         User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
+        User.countDocuments({ status: "Pending" }), // NEW
       ]);
 
       res.status(200).json({
@@ -85,6 +95,7 @@ export class AdminController {
             suspended: suspendedVendors,
           },
           ordersAwaitingVendor,
+          pendingUsers, // NEW
           usersByRole: usersByRole.map((r: any) => ({
             role: r._id,
             count: r.count,
@@ -133,12 +144,10 @@ export class AdminController {
       }
 
       if (request.status === "active" || request.userId) {
-        res
-          .status(409)
-          .json({
-            success: false,
-            message: "This customer is already activated",
-          });
+        res.status(409).json({
+          success: false,
+          message: "This customer is already activated",
+        });
         return;
       }
 
@@ -204,12 +213,10 @@ export class AdminController {
 
       const { status } = req.body;
       if (!["contacted", "suspended", "active"].includes(status)) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "Status must be 'contacted', 'suspended' or 'active'",
-          });
+        res.status(400).json({
+          success: false,
+          message: "Status must be 'contacted', 'suspended' or 'active'",
+        });
         return;
       }
 
@@ -222,23 +229,19 @@ export class AdminController {
       }
 
       if (status === "contacted" && request.status !== "new") {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "Only a 'new' request can be marked as contacted",
-          });
+        res.status(400).json({
+          success: false,
+          message: "Only a 'new' request can be marked as contacted",
+        });
         return;
       }
 
       if (status === "active" && !request.userId) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message:
-              "This customer has no login yet. Use the activate endpoint first.",
-          });
+        res.status(400).json({
+          success: false,
+          message:
+            "This customer has no login yet. Use the activate endpoint first.",
+        });
         return;
       }
 
@@ -305,12 +308,10 @@ export class AdminController {
       }
 
       if (!supplier.approved || !supplier.active) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "Approve and activate the vendor before creating a login",
-          });
+        res.status(400).json({
+          success: false,
+          message: "Approve and activate the vendor before creating a login",
+        });
         return;
       }
 
@@ -319,12 +320,10 @@ export class AdminController {
         .trim();
       const existing = await User.findOne({ email });
       if (existing) {
-        res
-          .status(409)
-          .json({
-            success: false,
-            message: "A user with this email address already exists",
-          });
+        res.status(409).json({
+          success: false,
+          message: "A user with this email address already exists",
+        });
         return;
       }
 
@@ -498,22 +497,18 @@ export class AdminController {
 
       const { status } = req.body;
       if (!["Active", "Suspended"].includes(status)) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "Status must be 'Active' or 'Suspended'",
-          });
+        res.status(400).json({
+          success: false,
+          message: "Status must be 'Active' or 'Suspended'",
+        });
         return;
       }
 
       if (id === req.user!.id) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "You cannot change the status of your own account",
-          });
+        res.status(400).json({
+          success: false,
+          message: "You cannot change the status of your own account",
+        });
         return;
       }
 
@@ -524,16 +519,99 @@ export class AdminController {
       }
 
       if (!canManageTarget(req, target.role)) {
-        res
-          .status(403)
-          .json({
-            success: false,
-            message: "Only a Super Admin can manage admin accounts",
-          });
+        res.status(403).json({
+          success: false,
+          message: "Only a Super Admin can manage admin accounts",
+        });
         return;
       }
 
       target.status = status;
+      await target.save();
+
+      res.status(200).json({ success: true, data: target });
+    } catch (err: any) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  public static async updateUserRole(
+    req: AuthenticatedRequest,
+    res: Response,
+  ): Promise<void> {
+    try {
+      const { id } = req.params;
+      if (badId(id, res)) return;
+
+      const { role } = req.body ?? {};
+      if (!ASSIGNABLE_ROLES.includes(role)) {
+        res.status(400).json({
+          success: false,
+          message: `Role must be one of: ${ASSIGNABLE_ROLES.join(", ")}`,
+        });
+        return;
+      }
+
+      if (id === req.user!.id) {
+        res
+          .status(400)
+          .json({ success: false, message: "You cannot change your own role" });
+        return;
+      }
+
+      const target = await User.findById(id);
+      if (!target) {
+        res.status(404).json({ success: false, message: "User not found" });
+        return;
+      }
+
+      if (target.role === "Vendor" || target.role === "Customer") {
+        res.status(400).json({
+          success: false,
+          message:
+            "Vendor and customer logins belong to a company and cannot get an internal role.",
+        });
+        return;
+      }
+
+      if (target.role === role) {
+        res.status(400).json({
+          success: false,
+          message: `This user already has the role ${role}`,
+        });
+        return;
+      }
+
+      // Only a Super Admin may change an admin-level account, or give an admin-level role
+      if (
+        !canManageTarget(req, target.role) ||
+        (ADMIN_ROLES.includes(role) && req.user!.role !== "Super Admin")
+      ) {
+        res.status(403).json({
+          success: false,
+          message: "Only a Super Admin can manage admin accounts",
+        });
+        return;
+      }
+
+      // The platform must always keep one active Super Admin
+      if (target.role === "Super Admin") {
+        const others = await User.countDocuments({
+          _id: { $ne: target._id },
+          role: "Super Admin",
+          status: { $nin: ["Suspended", "Pending"] },
+        });
+        if (others === 0) {
+          res.status(409).json({
+            success: false,
+            message:
+              "This is the last active Super Admin and cannot be demoted.",
+          });
+          return;
+        }
+      }
+
+      target.role = role;
       await target.save();
 
       res.status(200).json({ success: true, data: target });
@@ -557,12 +635,10 @@ export class AdminController {
       }
 
       if (!canManageTarget(req, target.role)) {
-        res
-          .status(403)
-          .json({
-            success: false,
-            message: "Only a Super Admin can manage admin accounts",
-          });
+        res.status(403).json({
+          success: false,
+          message: "Only a Super Admin can manage admin accounts",
+        });
         return;
       }
 
@@ -580,12 +656,18 @@ export class AdminController {
     }
   }
 
-    // ---------- Support requests ----------
-  public static async listSupportRequests(req: AuthenticatedRequest, res: Response): Promise<void> {
+  // ---------- Support requests ----------
+  public static async listSupportRequests(
+    req: AuthenticatedRequest,
+    res: Response,
+  ): Promise<void> {
     try {
       const { status, page = 1, limit = 50 } = req.query;
       const query: any = {};
-      if (typeof status === 'string' && ['open', 'in_progress', 'resolved'].includes(status)) {
+      if (
+        typeof status === "string" &&
+        ["open", "in_progress", "resolved"].includes(status)
+      ) {
         query.status = status;
       }
 
@@ -594,8 +676,8 @@ export class AdminController {
 
       const [items, total] = await Promise.all([
         SupportRequest.find(query)
-          .populate('customerId', 'companyName email status')
-          .populate('createdBy', 'name email')
+          .populate("customerId", "companyName email status")
+          .populate("createdBy", "name email")
           .sort({ createdAt: -1 })
           .skip((pageNum - 1) * limitNum)
           .limit(limitNum),
@@ -605,14 +687,22 @@ export class AdminController {
       res.status(200).json({
         success: true,
         data: items,
-        pagination: { total, page: pageNum, pages: Math.ceil(total / limitNum), limit: limitNum },
+        pagination: {
+          total,
+          page: pageNum,
+          pages: Math.ceil(total / limitNum),
+          limit: limitNum,
+        },
       });
     } catch (err: any) {
       res.status(500).json({ success: false, message: err.message });
     }
   }
 
-  public static async updateSupportRequest(req: AuthenticatedRequest, res: Response): Promise<void> {
+  public static async updateSupportRequest(
+    req: AuthenticatedRequest,
+    res: Response,
+  ): Promise<void> {
     try {
       const { id } = req.params;
       if (badId(id, res)) return;
@@ -621,17 +711,23 @@ export class AdminController {
       const update: Record<string, any> = {};
 
       if (status !== undefined) {
-        if (!['open', 'in_progress', 'resolved'].includes(status)) {
-          res.status(400).json({ success: false, message: "Status must be 'open', 'in_progress' or 'resolved'" });
+        if (!["open", "in_progress", "resolved"].includes(status)) {
+          res.status(400).json({
+            success: false,
+            message: "Status must be 'open', 'in_progress' or 'resolved'",
+          });
           return;
         }
         update.status = status;
       }
 
       if (response !== undefined) {
-        const text = typeof response === 'string' ? response.trim().slice(0, 2000) : '';
+        const text =
+          typeof response === "string" ? response.trim().slice(0, 2000) : "";
         if (!text) {
-          res.status(400).json({ success: false, message: 'Response cannot be empty' });
+          res
+            .status(400)
+            .json({ success: false, message: "Response cannot be empty" });
           return;
         }
         update.adminResponse = text;
@@ -640,16 +736,22 @@ export class AdminController {
       }
 
       if (Object.keys(update).length === 0) {
-        res.status(400).json({ success: false, message: 'Provide a status or a response' });
+        res
+          .status(400)
+          .json({ success: false, message: "Provide a status or a response" });
         return;
       }
 
-      const item = await SupportRequest.findByIdAndUpdate(id, update, { new: true })
-        .populate('customerId', 'companyName email')
-        .populate('createdBy', 'name email');
+      const item = await SupportRequest.findByIdAndUpdate(id, update, {
+        new: true,
+      })
+        .populate("customerId", "companyName email")
+        .populate("createdBy", "name email");
 
       if (!item) {
-        res.status(404).json({ success: false, message: 'Support request not found' });
+        res
+          .status(404)
+          .json({ success: false, message: "Support request not found" });
         return;
       }
 

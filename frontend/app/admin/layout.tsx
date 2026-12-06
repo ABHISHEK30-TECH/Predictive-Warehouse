@@ -21,7 +21,7 @@ const NAV: NavItem[] = [
     label: "Support requests",
     icon: LifeBuoy,
   },
-  { href: "/", label: "Warehouse operations", icon: Boxes },
+  { href: "/dashboard", label: "Warehouse operations", icon: Boxes },
 ];
 
 export default function AdminLayout({

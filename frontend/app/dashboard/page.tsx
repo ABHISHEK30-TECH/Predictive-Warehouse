@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { api } from "../services/api";
-import { DashboardStats, AlertItem } from "../types";
+import { api } from "../../services/api";
+import { DashboardStats, AlertItem } from "../../types";
 import {
   Boxes,
   DollarSign,

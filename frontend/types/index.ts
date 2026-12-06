@@ -258,6 +258,7 @@ export interface AdminOverview {
     suspended: number;
   };
   ordersAwaitingVendor: number;
+  pendingUsers?: number; // NEW: accounts waiting for approval
   usersByRole: { role: UserRole; count: number }[];
 }
 

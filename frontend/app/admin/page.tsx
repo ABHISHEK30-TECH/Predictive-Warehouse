@@ -8,6 +8,7 @@ import {
   PhoneCall,
   Store,
   UserPlus,
+  UserCheck,
 } from "lucide-react";
 import { useFetch } from "../../hooks/useFetch";
 import { AdminOverview } from "../../types";
@@ -37,6 +38,13 @@ export default function AdminOverviewPage() {
       {overview && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <StatCard
+              label="Accounts waiting for approval"
+              value={overview.pendingUsers ?? 0}
+              icon={UserCheck}
+              tone={(overview.pendingUsers ?? 0) > 0 ? "amber" : "slate"}
+              href="/admin/users?status=Pending"
+            />
             <StatCard
               label="New customer requests"
               value={overview.customers.newRequests}

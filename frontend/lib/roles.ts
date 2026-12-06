@@ -19,7 +19,7 @@ export function getHomePath(role: UserRole): string {
       return "/customer";
     default:
       // Admin (legacy), Warehouse Manager and Inventory Staff keep the current dashboard
-      return "/";
+      return "/dashboard";
   }
 }
 

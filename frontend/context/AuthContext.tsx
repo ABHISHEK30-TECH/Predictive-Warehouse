@@ -61,20 +61,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // CHANGED: the backend ignores any role sent by the client: public registration always creates
   // an Inventory Staff account. A Super Admin can change the account later.
+  // Public registration creates a Pending account: there is no token and no session until an administrator approves it.
   const register = async (
     name: string,
     email: string,
     password: string,
     department?: string,
   ) => {
-    const res = await api.post("/auth/register", {
-      name,
-      email,
-      password,
-      department,
-    });
-    const { token: receivedToken, user: receivedUser } = res.data.data;
-    saveSession(receivedToken, receivedUser);
+    await api.post("/auth/register", { name, email, password, department });
   };
 
   const logout = () => {

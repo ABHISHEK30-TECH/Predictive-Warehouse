@@ -26,7 +26,7 @@ export const Sidebar: React.FC = () => {
   const canOpenAdminPanel = !!user && ADMIN_ROLES.includes(user.role);
 
   const navigation = [
-    { name: "Executive Dashboard", href: "/", icon: LayoutDashboard },
+    { name: "Executive Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Inventory Management", href: "/inventory", icon: Boxes },
     { name: "Demand Forecasting", href: "/forecasting", icon: TrendingUp },
     {
