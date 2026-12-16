@@ -1,185 +1,274 @@
 "use client";
 
-import React, { useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import { getErrorMessage } from "../../services/api";
-import { PasswordInput } from "../../components/PasswordInput";
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import {
   Package,
-  Lock,
-  Mail,
   User,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
   ArrowRight,
-  CheckCircle2,
+  Send,
+  ShieldCheck,
+  LogIn,
 } from "lucide-react";
-import Link from "next/link";
+
+const steps = [
+  {
+    icon: Send,
+    title: "Send your request",
+    text: "Fill in your name, work email and a password.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Administrator approves",
+    text: "Your account stays pending until an administrator approves it.",
+  },
+  {
+    icon: LogIn,
+    title: "Sign in and start",
+    text: "Check stock, forecasts and purchase orders from day one.",
+  },
+];
+
+const inputBase =
+  "h-12 w-full rounded-xl border border-slate-200 bg-blue-50 text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/30";
 
 export default function RegisterPage() {
-  const { register } = useAuth();
-  const [name, setName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [department, setDepartment] = useState("Warehouse Operations");
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [done, setDone] = useState(false);
+  const [department, setDepartment] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-
-    if (password.length < 8) {
-      setError("The password must have at least 8 characters.");
-      return;
-    }
-
-    setIsLoading(true);
+    setError("");
+    setLoading(true);
     try {
-      await register(name, email, password, department);
-      setDone(true);
     } catch (err) {
-      setError(getErrorMessage(err, "Registration failed."));
+      setError("We could not send your request. Please try again.");
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8 border border-slate-100">
-        <div className="text-center mb-6">
-          <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg shadow-blue-500/30 mb-3">
-            <Package className="w-6 h-6" />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Create Staff Account
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Register for Warehouse Telemetry & PO Access
-          </p>
-        </div>
+    <main className="grid min-h-screen bg-gradient-to-br from-[#eef4ff] to-[#dbe8ff] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      {/* LEFT: photo and steps (desktop only) */}
+      <section className="relative hidden overflow-hidden bg-[#0a1a40] text-white lg:flex lg:flex-col lg:justify-center lg:[clip-path:ellipse(100%_100%_at_0%_50%)]">
+        <Image
+          src="/warehouse.jpg"
+          alt=""
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover object-center"
+        />
+        {/* Dark blue overlay keeps the text readable on the bright photo */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0a1a40]/95 via-[#0a1a40]/85 to-[#0a1a40]/40" />
 
-        {done ? (
-          <div className="space-y-5">
-            <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-start gap-3">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Your account was created.</p>
-                <p className="mt-1">
-                  An administrator must approve it before you can sign in. You
-                  will be able to use your email and password as soon as it is
-                  approved.
-                </p>
+        <div className="relative z-10 flex h-full flex-col justify-between px-14 py-12 xl:px-20">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
+              <Package className="h-6 w-6" />
+            </div>
+            <span className="text-lg font-semibold">Warehouse Intel Agent</span>
+          </div>
+
+          <div className="max-w-xl">
+            <h1 className="text-5xl font-bold leading-[1.1] tracking-tight xl:text-6xl">
+              Join your warehouse team on{" "}
+              <span className="text-blue-500">one smart platform.</span>
+            </h1>
+            <p className="mt-6 max-w-md text-xl leading-snug text-slate-100">
+              Request staff access and start working with live stock, forecasts
+              and orders.
+            </p>
+            <div className="mt-8 h-1 w-16 rounded bg-blue-500" />
+
+            <ol className="mt-8 space-y-5">
+              {steps.map(({ icon: Icon, title, text }, i) => (
+                <li key={title} className="flex items-center gap-4">
+                  <div className="relative flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-blue-900/70 ring-1 ring-white/10">
+                    <Icon className="h-5 w-5 text-white" />
+                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-xs font-bold">
+                      {i + 1}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="font-semibold">{title}</p>
+                    <p className="text-sm text-slate-200">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div />
+        </div>
+      </section>
+
+      {/* RIGHT: register card */}
+      <section className="relative flex items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
+        {/* Soft decorative circles */}
+        <div className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-blue-200/40" />
+        <div className="pointer-events-none absolute -bottom-40 right-20 h-96 w-96 rounded-full bg-blue-300/30" />
+
+        <div className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-xl shadow-blue-900/10 sm:p-10">
+          <div className="flex flex-col items-center text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600">
+              <Package className="h-7 w-7 text-white" />
+            </div>
+            <h2 className="mt-4 text-2xl font-bold text-slate-900">
+              Request a Staff Account
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Access to warehouse inventory and purchase orders
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+            <div>
+              <label
+                htmlFor="fullName"
+                className="mb-2 block text-sm font-semibold text-slate-900"
+              >
+                Full Name
+              </label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+                <input
+                  id="fullName"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your full name"
+                  className={`${inputBase} pl-12 pr-4`}
+                />
               </div>
             </div>
-            <Link
-              href="/login"
-              className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 transition"
-            >
-              <span>Back to sign in</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        ) : (
-          <>
-            {error && (
-              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl">
-                {error}
-              </div>
-            )}
 
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Marcus Vance"
-                    className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
-                  />
-                </div>
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-semibold text-slate-900"
+              >
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@company.com"
+                  className={`${inputBase} pl-12 pr-4`}
+                />
               </div>
+            </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="m.vance@warehouse.local"
-                    className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Password
-                </label>
-                <PasswordInput
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-2 block text-sm font-semibold text-slate-900"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   minLength={8}
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="py-2"
+                  className={`${inputBase} pl-12 pr-12`}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-800"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
+                </button>
               </div>
+            </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Department
-                </label>
-                <input
-                  type="text"
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                  placeholder="Fulfillment"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
-                />
-              </div>
+            <div>
+              <label
+                htmlFor="department"
+                className="mb-2 block text-sm font-semibold text-slate-900"
+              >
+                Department{" "}
+                <span className="font-normal text-slate-500">(optional)</span>
+              </label>
+              <input
+                id="department"
+                type="text"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                placeholder="For example: Receiving"
+                className={`${inputBase} px-4`}
+              />
+            </div>
 
-              <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div className="flex gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-sm text-slate-700">
+              <ShieldCheck className="mt-0.5 h-5 w-5 flex-none text-blue-600" />
+              <p>
                 New accounts start with the Inventory Staff role and must be
                 approved by an administrator before the first sign-in.
               </p>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 transition disabled:opacity-50 mt-4"
-              >
-                <span>
-                  {isLoading ? "Creating Account..." : "Request Account"}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </form>
-
-            <div className="mt-6 text-center text-xs text-slate-500">
-              Already have credentials?{" "}
-              <Link
-                href="/login"
-                className="text-blue-600 font-semibold hover:underline"
-              >
-                Sign in
-              </Link>
             </div>
-          </>
-        )}
-      </div>
-    </div>
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-700 disabled:opacity-60"
+            >
+              {loading ? "Sending request..." : "Request Account"}
+              {!loading && <ArrowRight className="h-4 w-4" />}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-700">
+            Already have credentials?{" "}
+            <Link
+              href="/login"
+              className="font-semibold text-blue-600 underline hover:text-blue-700"
+            >
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </section>
+    </main>
   );
 }
