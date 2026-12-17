@@ -27,6 +27,8 @@ import onboardingRoutes from "./routes/onboarding.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import vendorRoutes from "./routes/vendorRoutes.js";
 import customerRoutes from "./routes/customerRoutes.js";
+import publicRoutes from "./routes/publicRoutes.js";
+import cmsRoutes from "./routes/cmsRoutes.js";
 
 const app = express();
 
@@ -94,6 +96,8 @@ app.use("/api/notifications", internalOnly, notificationRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/vendor", vendorRoutes);
 app.use("/api/customer", customerRoutes);
+app.use("/api/public", publicRoutes);
+app.use("/api/cms", cmsRoutes);
 
 
 // 404 handler

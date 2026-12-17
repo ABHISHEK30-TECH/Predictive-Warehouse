@@ -21,6 +21,11 @@ export const INTERNAL_ROLES: UserRole[] = [
   "Inventory Staff",
 ];
 
+// The admin department's website tools (they cannot open warehouse data or the user admin pages)
+export const CONTENT_ROLES: UserRole[] = [...ADMIN_ROLES, "Content Manager"];
+export const HR_ROLES: UserRole[] = [...ADMIN_ROLES, "HR Manager"];
+export const CMS_ROLES: UserRole[] = [...ADMIN_ROLES, "Content Manager", "HR Manager"];
+
 export function authenticate(
   req: AuthenticatedRequest,
   res: Response,

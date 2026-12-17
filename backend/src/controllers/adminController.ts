@@ -10,11 +10,7 @@ import { SupportRequest } from "../models/SupportRequest.js";
 
 // Roles that can be given from the Users page. Vendor and Customer logins are tied to a company record,
 // and the old "Admin" role cannot be given any more (it can only be moved to Super Admin).
-const ASSIGNABLE_ROLES: UserRole[] = [
-  "Super Admin",
-  "Warehouse Manager",
-  "Inventory Staff",
-];
+const ASSIGNABLE_ROLES: UserRole[] = ['Super Admin', 'Warehouse Manager', 'Inventory Staff', 'Content Manager', 'HR Manager'];
 
 // 12-character random password, shown to the Super Admin only once
 function generateTempPassword(): string {

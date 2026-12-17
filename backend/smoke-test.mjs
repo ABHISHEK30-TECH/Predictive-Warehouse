@@ -483,3 +483,134 @@ await expectStatus(
 
 console.log(`\nResult: ${passed} passed, ${failed} failed\n`);
 process.exit(failed ? 1 : 0);
+
+// 10. Website content (CMS)
+console.log("\n10. Website content (CMS)");
+await expectStatus(
+  "public site settings need no login -> 200",
+  call("GET", "/api/public/site"),
+  200,
+);
+await expectStatus(
+  "CMS without a token -> 401",
+  call("GET", "/api/cms/settings"),
+  401,
+);
+for (const k of ["staff", "vendor", "customer"]) {
+  await expectStatus(
+    `${k} cannot open the CMS -> 403`,
+    call("GET", "/api/cms/settings", { token: t(k) }),
+    403,
+  );
+}
+await expectStatus(
+  "super admin reads the settings -> 200",
+  call("GET", "/api/cms/settings", { token: t("superadmin") }),
+  200,
+);
+await expectStatus(
+  "super admin lists the pages -> 200",
+  call("GET", "/api/cms/pages", { token: t("superadmin") }),
+  200,
+);
+await expectStatus(
+  "unknown page -> 404",
+  call("GET", "/api/cms/pages/nothing", { token: t("superadmin") }),
+  404,
+);
+await expectStatus(
+  "a javascript: address is refused -> 400",
+  call("PUT", "/api/cms/pages/about", {
+    token: t("superadmin"),
+    body: { title: "About", heroImageUrl: "javascript:alert(1)" },
+  }),
+  400,
+);
+const sign = await call("POST", "/api/cms/media/sign", {
+  token: t("superadmin"),
+});
+check(
+  "upload signature (200) or not configured (503)",
+  sign.status === 200 || sign.status === 503,
+  `(got ${sign.status})`,
+);
+
+// A Content Manager: the account registered in section 8
+await expectStatus(
+  "super admin makes that account a Content Manager -> 200",
+  call("PATCH", `/api/admin/users/${regUserId}/role`, {
+    token: t("superadmin"),
+    body: { role: "Content Manager" },
+  }),
+  200,
+);
+const cmLogin = await call("POST", "/api/auth/login", {
+  body: { email: regEmail, password: "Passw0rd123" },
+});
+const cm = cmLogin.json?.data?.token;
+check("the content manager can log in", cmLogin.status === 200 && !!cm);
+await expectStatus(
+  "content manager reads the About page -> 200",
+  call("GET", "/api/cms/pages/about", { token: cm }),
+  200,
+);
+await expectStatus(
+  "content manager saves a draft -> 200",
+  call("PUT", "/api/cms/pages/about", {
+    token: cm,
+    body: {
+      title: "About us",
+      sections: [
+        {
+          type: "text",
+          heading: "Who we are",
+          body: "We help warehouses avoid stockouts.",
+        },
+      ],
+    },
+  }),
+  200,
+);
+await expectStatus(
+  "content manager publishes About -> 200",
+  call("POST", "/api/cms/pages/about/publish", { token: cm }),
+  200,
+);
+const pubAbout = await call("GET", "/api/public/pages/about");
+check(
+  "the public page shows the published title",
+  pubAbout.status === 200 && pubAbout.json?.data?.title === "About us",
+);
+await expectStatus(
+  "content manager cannot publish a legal page -> 403",
+  call("POST", "/api/cms/pages/privacy/publish", { token: cm }),
+  403,
+);
+await expectStatus(
+  "content manager cannot open the admin API -> 403",
+  call("GET", "/api/admin/overview", { token: cm }),
+  403,
+);
+await expectStatus(
+  "content manager cannot open warehouse data -> 403",
+  call("GET", "/api/products", { token: cm }),
+  403,
+);
+await expectStatus(
+  "super admin saves the Privacy draft -> 200",
+  call("PUT", "/api/cms/pages/privacy", {
+    token: t("superadmin"),
+    body: {
+      title: "Privacy Policy",
+      sections: [
+        { type: "text", heading: "Test", body: "Draft text for testing." },
+      ],
+    },
+  }),
+  200,
+);
+await expectStatus(
+  "super admin publishes the Privacy page -> 200",
+  call("POST", "/api/cms/pages/privacy/publish", { token: t("superadmin") }),
+  200,
+);

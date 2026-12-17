@@ -8,7 +8,11 @@ export type UserRole =
   | "Customer"
   | "Admin" // legacy: will become 'Super Admin'
   | "Warehouse Manager" // legacy
-  | "Inventory Staff"; // legacy
+  | "Inventory Staff" // legacy
+
+  //new roles for the new panels
+  | "Content Manager"
+  | "HR Manager";
 
 // NEW
 export type UserStatus = "Pending" | "Active" | "Suspended";
@@ -48,6 +52,8 @@ const UserSchema = new Schema<IUser>(
         "Admin",
         "Warehouse Manager",
         "Inventory Staff",
+        "Content Manager",
+        "HR Manager"
       ],
       default: "Inventory Staff",
       index: true,
