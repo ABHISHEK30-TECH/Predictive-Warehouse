@@ -7,41 +7,51 @@ export const INTERNAL_ROLES: UserRole[] = [
   "Warehouse Manager",
   "Inventory Staff",
 ];
+// NEW: the admin department's website tools
+export const CMS_ROLES: UserRole[] = [
+  ...ADMIN_ROLES,
+  "Content Manager",
+  "HR Manager",
+];
 
 // Where each role lands after login
 export function getHomePath(role: UserRole): string {
   switch (role) {
     case "Super Admin":
       return "/admin";
+    case "Content Manager": // NEW
+    case "HR Manager": // NEW
+      return "/cms";
     case "Vendor":
       return "/vendor";
     case "Customer":
       return "/customer";
     default:
-      // Admin (legacy), Warehouse Manager and Inventory Staff keep the current dashboard
       return "/dashboard";
   }
 }
 
-export type Area = "admin" | "vendor" | "customer" | "internal";
+export type Area = "admin" | "cms" | "vendor" | "customer" | "internal"; // CHANGED
 
 function inArea(pathname: string, base: string): boolean {
   return pathname === base || pathname.startsWith(base + "/");
 }
 
-// Which area of the website a URL belongs to
 export function getArea(pathname: string): Area {
   if (inArea(pathname, "/admin")) return "admin";
+  if (inArea(pathname, "/cms")) return "cms"; // NEW
   if (inArea(pathname, "/vendor")) return "vendor";
   if (inArea(pathname, "/customer")) return "customer";
   return "internal";
 }
 
-// Which roles may open which area (a convenience for the user: the real protection is in the backend)
+// A convenience for the user: the real protection is in the backend
 export function canAccessArea(role: UserRole, area: Area): boolean {
   switch (area) {
     case "admin":
       return ADMIN_ROLES.includes(role);
+    case "cms": // NEW
+      return CMS_ROLES.includes(role);
     case "vendor":
       return role === "Vendor";
     case "customer":

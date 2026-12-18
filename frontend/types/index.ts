@@ -4,7 +4,9 @@ export type UserRole =
   | "Customer" // NEW
   | "Admin"
   | "Warehouse Manager"
-  | "Inventory Staff"; // CHANGED: three new roles added
+  | "Inventory Staff" // CHANGED: three new roles added
+  | "Content Manager" // NEW
+  | "HR Manager"; // NEW
 
 export interface User {
   id: string;

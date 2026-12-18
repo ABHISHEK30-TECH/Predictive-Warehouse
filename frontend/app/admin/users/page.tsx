@@ -34,6 +34,8 @@ const ROLES: UserRole[] = [
   "Inventory Staff",
   "Vendor",
   "Customer",
+  "Content Manager", // NEW
+  "HR Manager", // NEW
 ];
 const STATUSES: AccountStatus[] = ["Active", "Pending", "Suspended"];
 
@@ -44,6 +46,8 @@ const ROLE_TONE: Record<UserRole, Tone> = {
   "Inventory Staff": "slate",
   Vendor: "amber",
   Customer: "amber",
+  "Content Manager": "blue", // NEW
+  "HR Manager": "blue", // NEW
 };
 
 const STATUS_TONE: Record<AccountStatus, Tone> = {
@@ -61,6 +65,8 @@ function roleOptions(current: UserRole, iAmSuperAdmin: boolean): UserRole[] {
     ...(iAmSuperAdmin ? (["Super Admin"] as UserRole[]) : []),
     "Warehouse Manager",
     "Inventory Staff",
+    "Content Manager", // NEW
+    "HR Manager", // NEW
   ];
   return options.includes(current) ? options : [current, ...options];
 }

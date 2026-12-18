@@ -8,6 +8,7 @@ import {
   Users,
   LifeBuoy,
   Boxes,
+  Globe,
 } from "lucide-react";
 import { PanelShell, NavItem } from "../../components/PanelShell";
 
@@ -21,6 +22,7 @@ const NAV: NavItem[] = [
     label: "Support requests",
     icon: LifeBuoy,
   },
+  { href: "/cms", label: "Website (CMS)", icon: Globe }, // NEW
   { href: "/dashboard", label: "Warehouse operations", icon: Boxes },
 ];
 
