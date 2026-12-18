@@ -1,0 +1,53 @@
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+export type Section = {
+  type: "text" | "imageText" | "features" | "cta";
+  heading: string; body: string; imageUrl: string; imagePosition: "left" | "right";
+  items: { title: string; text: string }[];
+  buttonLabel: string; buttonUrl: string;
+};
+export type Page = { title: string; subtitle: string; heroImageUrl: string; sections: Section[] };
+export type Site = {
+  siteName: string; tagline: string; logoUrl: string; contactEmail: string;
+  contactPhone: string; address: string; footerText: string;
+  social: Record<string, string>;
+};
+
+async function read<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(`${API}${path}`, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.ok ? ((await res.json()).data as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getSite(): Promise<Site> {
+  const s = await read<Site>("/public/site");
+  return {
+    siteName: s?.siteName || "Warehouse Intel Agent",
+    tagline: s?.tagline || "Predictive stockout alerts and automated reordering for warehouses.",
+    logoUrl: s?.logoUrl || "", contactEmail: s?.contactEmail || "",
+    contactPhone: s?.contactPhone || "", address: s?.address || "",
+    footerText: s?.footerText || "", social: s?.social || {},
+  };
+}
+
+const page = (title: string, subtitle: string): Page => ({ title, subtitle, heroImageUrl: "", sections: [] });
+const FALLBACK = {
+  home: page("See what will run out before it does", "Forecast demand, spot stockout risk and reorder in time."),
+  about: page("About us", "This page is being prepared."),
+  privacy: page("Privacy Policy", "This page is being prepared."),
+  terms: page("Terms of Service", "This page is being prepared."),
+};
+
+export async function getPage(key: keyof typeof FALLBACK): Promise<Page> {
+  return (await read<Page>(`/public/pages/${key}`)) ?? FALLBACK[key];
+}
+
+// Only web links and links inside this site
+export const safeUrl = (url: string) => (/^(https?:\/\/|\/(?!\/))/i.test(url) ? url : "");
+
