@@ -481,9 +481,6 @@ await expectStatus(
   200,
 );
 
-console.log(`\nResult: ${passed} passed, ${failed} failed\n`);
-process.exit(failed ? 1 : 0);
-
 // 10. Website content (CMS)
 console.log("\n10. Website content (CMS)");
 await expectStatus(
@@ -614,3 +611,107 @@ await expectStatus(
   call("POST", "/api/cms/pages/privacy/publish", { token: t("superadmin") }),
   200,
 );
+
+// 11. Website items: services, clients, testimonials, FAQs
+console.log("\n11. Website items");
+await expectStatus(
+  "public services list needs no login -> 200",
+  call("GET", "/api/public/items/services"),
+  200,
+);
+await expectStatus(
+  "unknown public content type -> 404",
+  call("GET", "/api/public/items/nothing"),
+  404,
+);
+await expectStatus(
+  "items without a token -> 401",
+  call("GET", "/api/cms/items/services"),
+  401,
+);
+for (const k of ["staff", "vendor", "customer"]) {
+  await expectStatus(
+    `${k} cannot open the items API -> 403`,
+    call("GET", "/api/cms/items/services", { token: t(k) }),
+    403,
+  );
+}
+const created = await call("POST", "/api/cms/items/services", {
+  token: cm,
+  body: {
+    title: "Smoke test service",
+    body: "Hidden at first.",
+    visible: false,
+  },
+});
+check(
+  "content manager creates a hidden service -> 201",
+  created.status === 201 && !!created.json?.data?.id,
+  `(got ${created.status}${created.json?.message ? ": " + created.json.message : ""})`,
+);
+const itemId = created.json?.data?.id;
+const hiddenList = await call("GET", "/api/public/items/services");
+check(
+  "a hidden service is not public",
+  hiddenList.status === 200 &&
+    !hiddenList.json.data.some((i) => i.title === "Smoke test service"),
+);
+await expectStatus(
+  "content manager shows the service -> 200",
+  call("PUT", `/api/cms/items/services/${itemId}`, {
+    token: cm,
+    body: { title: "Smoke test service", body: "Now visible.", visible: true },
+  }),
+  200,
+);
+const shownList = await call("GET", "/api/public/items/services");
+check(
+  "a visible service is public",
+  shownList.status === 200 &&
+    shownList.json.data.some((i) => i.title === "Smoke test service"),
+);
+await expectStatus(
+  "reorder -> 200",
+  call("POST", "/api/cms/items/services/reorder", {
+    token: cm,
+    body: { ids: [itemId] },
+  }),
+  200,
+);
+await expectStatus(
+  "a javascript: link is refused -> 400",
+  call("POST", "/api/cms/items/clients", {
+    token: cm,
+    body: { title: "Bad link", linkUrl: "javascript:alert(1)" },
+  }),
+  400,
+);
+await expectStatus(
+  "a testimonial without a quote -> 400",
+  call("POST", "/api/cms/items/testimonials", {
+    token: cm,
+    body: { title: "Someone" },
+  }),
+  400,
+);
+await expectStatus(
+  "a FAQ without an answer -> 400",
+  call("POST", "/api/cms/items/faqs", {
+    token: cm,
+    body: { title: "A question?" },
+  }),
+  400,
+);
+await expectStatus(
+  "content manager deletes the service -> 200",
+  call("DELETE", `/api/cms/items/services/${itemId}`, { token: cm }),
+  200,
+);
+await expectStatus(
+  "deleting it again -> 404",
+  call("DELETE", `/api/cms/items/services/${itemId}`, { token: cm }),
+  404,
+);
+
+console.log(`\nResult: ${passed} passed, ${failed} failed\n`);
+process.exit(failed ? 1 : 0);

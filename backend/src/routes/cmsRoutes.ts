@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { CmsController } from "../controllers/cmsController.js";
+import { ItemController } from "../controllers/itemController.js"; // NEW
 import {
   authenticate,
   authorizeRoles,
@@ -25,6 +26,13 @@ router.get("/pages/:key", content, CmsController.getPage);
 router.put("/pages/:key", content, CmsController.savePageDraft);
 router.post("/pages/:key/publish", content, CmsController.publishPage);
 router.post("/pages/:key/discard", content, CmsController.discardDraft);
+
+// Services, clients, testimonials, FAQs (:kind)
+router.get("/items/:kind", content, ItemController.list); // NEW
+router.post("/items/:kind", content, ItemController.create); // NEW
+router.post("/items/:kind/reorder", content, ItemController.reorder); // NEW
+router.put("/items/:kind/:id", content, ItemController.update); // NEW
+router.delete("/items/:kind/:id", content, ItemController.remove); // NEW
 
 // Media
 router.post("/media/sign", content, CmsController.signUpload);
