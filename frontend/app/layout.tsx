@@ -9,14 +9,25 @@ import { usePathname, useRouter } from "next/navigation";
 import { getArea, canAccessArea, getHomePath } from "../lib/roles"; // NEW
 
 // Pages that do not need a login and do not show the dashboard shell
-const PUBLIC_PATHS = ["/login", "/register", "/onboarding", "/about", "/privacy", "/terms"]; // CHANGED
+const PUBLIC_PATHS = [
+  "/login",
+  "/register",
+  "/onboarding",
+  "/about",
+  "/privacy",
+  "/terms",
+  "/services",
+  "/clients",
+  "/testimonials",
+  "/faq",
+]; // CHANGED
 
 function AppContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading } = useAuth();
 
-    // CHANGED: "/" must match exactly, otherwise every page would be public
+  // CHANGED: "/" must match exactly, otherwise every page would be public
   const isPublic =
     pathname === "/" ||
     PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));

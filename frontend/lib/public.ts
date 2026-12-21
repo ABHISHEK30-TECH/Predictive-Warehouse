@@ -2,14 +2,28 @@ const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export type Section = {
   type: "text" | "imageText" | "features" | "cta";
-  heading: string; body: string; imageUrl: string; imagePosition: "left" | "right";
+  heading: string;
+  body: string;
+  imageUrl: string;
+  imagePosition: "left" | "right";
   items: { title: string; text: string }[];
-  buttonLabel: string; buttonUrl: string;
+  buttonLabel: string;
+  buttonUrl: string;
 };
-export type Page = { title: string; subtitle: string; heroImageUrl: string; sections: Section[] };
+export type Page = {
+  title: string;
+  subtitle: string;
+  heroImageUrl: string;
+  sections: Section[];
+};
 export type Site = {
-  siteName: string; tagline: string; logoUrl: string; contactEmail: string;
-  contactPhone: string; address: string; footerText: string;
+  siteName: string;
+  tagline: string;
+  logoUrl: string;
+  contactEmail: string;
+  contactPhone: string;
+  address: string;
+  footerText: string;
   social: Record<string, string>;
 };
 
@@ -29,16 +43,29 @@ export async function getSite(): Promise<Site> {
   const s = await read<Site>("/public/site");
   return {
     siteName: s?.siteName || "Warehouse Intel Agent",
-    tagline: s?.tagline || "Predictive stockout alerts and automated reordering for warehouses.",
-    logoUrl: s?.logoUrl || "", contactEmail: s?.contactEmail || "",
-    contactPhone: s?.contactPhone || "", address: s?.address || "",
-    footerText: s?.footerText || "", social: s?.social || {},
+    tagline:
+      s?.tagline ||
+      "Predictive stockout alerts and automated reordering for warehouses.",
+    logoUrl: s?.logoUrl || "",
+    contactEmail: s?.contactEmail || "",
+    contactPhone: s?.contactPhone || "",
+    address: s?.address || "",
+    footerText: s?.footerText || "",
+    social: s?.social || {},
   };
 }
 
-const page = (title: string, subtitle: string): Page => ({ title, subtitle, heroImageUrl: "", sections: [] });
+const page = (title: string, subtitle: string): Page => ({
+  title,
+  subtitle,
+  heroImageUrl: "",
+  sections: [],
+});
 const FALLBACK = {
-  home: page("See what will run out before it does", "Forecast demand, spot stockout risk and reorder in time."),
+  home: page(
+    "See what will run out before it does",
+    "Forecast demand, spot stockout risk and reorder in time.",
+  ),
   about: page("About us", "This page is being prepared."),
   privacy: page("Privacy Policy", "This page is being prepared."),
   terms: page("Terms of Service", "This page is being prepared."),
@@ -49,5 +76,20 @@ export async function getPage(key: keyof typeof FALLBACK): Promise<Page> {
 }
 
 // Only web links and links inside this site
-export const safeUrl = (url: string) => (/^(https?:\/\/|\/(?!\/))/i.test(url) ? url : "");
+export const safeUrl = (url: string) =>
+  /^(https?:\/\/|\/(?!\/))/i.test(url) ? url : "";
 
+// NEW: services, clients, testimonials and FAQs
+export type PublicItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  imageUrl: string;
+  linkUrl: string;
+};
+export type ItemKind = "services" | "clients" | "testimonials" | "faqs";
+
+export async function getItems(kind: ItemKind): Promise<PublicItem[]> {
+  return (await read<PublicItem[]>(`/public/items/${kind}`)) ?? [];
+}

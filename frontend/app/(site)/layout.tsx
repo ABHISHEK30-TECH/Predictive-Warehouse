@@ -1,11 +1,5 @@
-import { getSite, safeUrl } from "../../lib/public";
+import { getSite, getItems, safeUrl } from "../../lib/public";
 
-const LINKS = [
-  ["/", "Home"],
-  ["/about", "About us"],
-  ["/onboarding", "Get started"],
-  ["/login", "Sign in"],
-];
 const LEGAL = [
   ["/privacy", "Privacy Policy"],
   ["/terms", "Terms of Service"],
@@ -16,7 +10,26 @@ export default async function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const site = await getSite();
+  const [site, services, clients, testimonials, faqs] = await Promise.all([
+    getSite(),
+    getItems("services"),
+    getItems("clients"),
+    getItems("testimonials"),
+    getItems("faqs"),
+  ]);
+
+  // CHANGED: a link appears only when its list has content
+  const LINKS: string[][] = [
+    ["/", "Home"],
+    ["/about", "About us"],
+    ...(services.length ? [["/services", "Services"]] : []),
+    ...(clients.length ? [["/clients", "Clients"]] : []),
+    ...(testimonials.length ? [["/testimonials", "Testimonials"]] : []),
+    ...(faqs.length ? [["/faq", "FAQs"]] : []),
+    ["/onboarding", "Get started"],
+    ["/login", "Sign in"],
+  ];
+
   const nav = LINKS.map(([href, label]) => (
     <a
       key={href}
@@ -41,7 +54,7 @@ export default async function SiteLayout({
             )}
             {site.siteName}
           </a>
-          <nav className="hidden gap-8 md:flex">{nav}</nav>
+          <nav className="hidden gap-6 md:flex">{nav}</nav>
           <details className="md:hidden">
             <summary className="cursor-pointer list-none rounded-md border px-3 py-1.5">
               Menu

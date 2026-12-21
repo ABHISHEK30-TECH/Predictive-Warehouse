@@ -1,6 +1,21 @@
 import { PageView } from "../../components/public/PageView";
-import { getPage } from "../../lib/public";
+import {
+  ClientsStrip,
+  TestimonialsStrip,
+} from "../../components/public/ItemSections";
+import { getPage, getItems } from "../../lib/public";
 
 export default async function HomePage() {
-  return <PageView page={await getPage("home")} actions />;
+  const [page, clients, testimonials] = await Promise.all([
+    getPage("home"),
+    getItems("clients"),
+    getItems("testimonials"),
+  ]);
+  return (
+    <>
+      <PageView page={page} actions />
+      <ClientsStrip items={clients} />
+      <TestimonialsStrip items={testimonials} />
+    </>
+  );
 }
