@@ -23,8 +23,10 @@ export type Site = {
   contactEmail: string;
   contactPhone: string;
   address: string;
+  supportHours: string;
   footerText: string;
   social: Record<string, string>;
+  
 };
 
 async function read<T>(path: string): Promise<T | null> {
@@ -50,6 +52,7 @@ export async function getSite(): Promise<Site> {
     contactEmail: s?.contactEmail || "",
     contactPhone: s?.contactPhone || "",
     address: s?.address || "",
+    supportHours: s?.supportHours || "",
     footerText: s?.footerText || "",
     social: s?.social || {},
   };
@@ -93,3 +96,4 @@ export type ItemKind = "services" | "clients" | "testimonials" | "faqs";
 export async function getItems(kind: ItemKind): Promise<PublicItem[]> {
   return (await read<PublicItem[]>(`/public/items/${kind}`)) ?? [];
 }
+

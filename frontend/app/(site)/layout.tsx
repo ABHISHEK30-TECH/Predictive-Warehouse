@@ -26,6 +26,7 @@ export default async function SiteLayout({
     ...(clients.length ? [["/clients", "Clients"]] : []),
     ...(testimonials.length ? [["/testimonials", "Testimonials"]] : []),
     ...(faqs.length ? [["/faq", "FAQs"]] : []),
+    ["/contact", "Contact"], // NEW, before ["/onboarding", "Get started"]
     ["/onboarding", "Get started"],
     ["/login", "Sign in"],
   ];

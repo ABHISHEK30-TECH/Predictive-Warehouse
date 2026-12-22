@@ -9,7 +9,8 @@ import {
   Package,
   Users,
   MessageSquare,
-  HelpCircle, // NEW
+  HelpCircle,
+  Inbox, // NEW
 } from "lucide-react";
 import { PanelShell, NavItem } from "../../components/PanelShell";
 import { useAuth } from "../../context/AuthContext";
@@ -34,6 +35,7 @@ export default function CmsLayout({ children }: { children: React.ReactNode }) {
       label: "Testimonials",
       icon: MessageSquare,
     }); // NEW
+    nav.push({ href: "/cms/enquiries", label: "Enquiries", icon: Inbox }); // NEW
     nav.push({ href: "/cms/content/faqs", label: "FAQs", icon: HelpCircle }); // NEW
     nav.push({ href: "/cms/settings", label: "Site settings", icon: Settings });
   }
