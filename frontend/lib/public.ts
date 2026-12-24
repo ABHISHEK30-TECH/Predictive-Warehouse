@@ -26,7 +26,6 @@ export type Site = {
   supportHours: string;
   footerText: string;
   social: Record<string, string>;
-  
 };
 
 async function read<T>(path: string): Promise<T | null> {
@@ -82,7 +81,7 @@ export async function getPage(key: keyof typeof FALLBACK): Promise<Page> {
 export const safeUrl = (url: string) =>
   /^(https?:\/\/|\/(?!\/))/i.test(url) ? url : "";
 
-// NEW: services, clients, testimonials and FAQs
+// Services, clients, testimonials and FAQs
 export type PublicItem = {
   id: string;
   title: string;
@@ -97,3 +96,44 @@ export async function getItems(kind: ItemKind): Promise<PublicItem[]> {
   return (await read<PublicItem[]>(`/public/items/${kind}`)) ?? [];
 }
 
+// NEW (blog): everything below
+export type PostSummary = {
+  id: string;
+  title: string;
+  slug: string;
+  coverUrl: string;
+  excerpt: string;
+  category: string;
+  authorName: string;
+  publishedAt: string;
+};
+export type Post = PostSummary & { body: string };
+
+export async function getPosts(
+  pageNumber = 1,
+  limit = 9,
+): Promise<{ posts: PostSummary[]; pages: number }> {
+  try {
+    const res = await fetch(
+      `${API}/public/blog?page=${pageNumber}&limit=${limit}`,
+      { next: { revalidate: 60 }, signal: AbortSignal.timeout(5000) },
+    );
+    if (!res.ok) return { posts: [], pages: 0 };
+    const json = await res.json();
+    return { posts: json.data, pages: json.pages };
+  } catch {
+    return { posts: [], pages: 0 };
+  }
+}
+
+export async function getPost(slug: string): Promise<Post | null> {
+  return read<Post>(`/public/blog/${encodeURIComponent(slug)}`);
+}
+
+export const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });

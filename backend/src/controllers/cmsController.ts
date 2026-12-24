@@ -4,6 +4,8 @@ import { AuthenticatedRequest, ADMIN_ROLES } from "../middleware/auth.js";
 import { SiteSettings } from "../models/SiteSettings.js";
 import { SitePage, PAGE_KEYS, PageKey } from "../models/SitePage.js";
 import { Media } from "../models/Media.js";
+import { BlogPost } from "../models/BlogPost.js"; // NEW
+import { SiteItem } from "../models/SiteItem.js"; // NEW
 import {
   pageContentSchema,
   settingsSchema,
@@ -229,23 +231,19 @@ export class CmsController {
       if (!key) return;
 
       if (LEGAL_PAGES.includes(key) && !ADMIN_ROLES.includes(req.user!.role)) {
-        res
-          .status(403)
-          .json({
-            success: false,
-            message: "Only a Super Admin can publish the legal pages",
-          });
+        res.status(403).json({
+          success: false,
+          message: "Only a Super Admin can publish the legal pages",
+        });
         return;
       }
 
       const doc = await SitePage.findOne({ key });
       if (!doc) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "There is no draft to publish yet. Save a draft first.",
-          });
+        res.status(404).json({
+          success: false,
+          message: "There is no draft to publish yet. Save a draft first.",
+        });
         return;
       }
 
@@ -280,12 +278,10 @@ export class CmsController {
 
       const doc = await SitePage.findOne({ key });
       if (!doc || !doc.published) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "There is no published version to go back to",
-          });
+        res.status(404).json({
+          success: false,
+          message: "There is no published version to go back to",
+        });
         return;
       }
 
@@ -308,12 +304,10 @@ export class CmsController {
     try {
       const cfg = getCloudinaryConfig();
       if (!cfg) {
-        res
-          .status(503)
-          .json({
-            success: false,
-            message: "Media uploads are not configured on the server",
-          });
+        res.status(503).json({
+          success: false,
+          message: "Media uploads are not configured on the server",
+        });
         return;
       }
 
@@ -351,12 +345,10 @@ export class CmsController {
     try {
       const cfg = getCloudinaryConfig();
       if (!cfg) {
-        res
-          .status(503)
-          .json({
-            success: false,
-            message: "Media uploads are not configured on the server",
-          });
+        res.status(503).json({
+          success: false,
+          message: "Media uploads are not configured on the server",
+        });
         return;
       }
 
@@ -374,12 +366,10 @@ export class CmsController {
           `https://res.cloudinary.com/${cfg.cloudName}/`,
         )
       ) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "This address does not belong to our media account",
-          });
+        res.status(400).json({
+          success: false,
+          message: "This address does not belong to our media account",
+        });
         return;
       }
 
@@ -432,18 +422,20 @@ export class CmsController {
 
       // Do not delete an image that a page or the settings still use
       // (later phases add services, blog posts, and so on to this check)
-      const [pages, settings] = await Promise.all([
+      const [pages, settings, posts, items] = await Promise.all([
+        // CHANGED
         SitePage.find().lean(),
         SiteSettings.findOne().lean(),
+        BlogPost.find().lean(), // NEW
+        SiteItem.find().lean(), // NEW
       ]);
-      if (JSON.stringify([pages, settings]).includes(media.url)) {
-        res
-          .status(409)
-          .json({
-            success: false,
-            message:
-              "This image is still used on the website. Remove it there first.",
-          });
+      if (JSON.stringify([pages, settings, posts, items]).includes(media.url)) {
+        // CHANGED
+        res.status(409).json({
+          success: false,
+          message:
+            "This image is still used on the website. Remove it there first.",
+        });
         return;
       }
 

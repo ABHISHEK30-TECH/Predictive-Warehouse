@@ -1,4 +1,7 @@
-import { getSite, getItems, safeUrl } from "../../lib/public";
+import { getSite, getItems, getPosts, safeUrl } from "../../lib/public"; // CHANGED 
+// (blog)
+import { getJobs } from "../../lib/careers"; // NEW
+
 
 const LEGAL = [
   ["/privacy", "Privacy Policy"],
@@ -10,23 +13,29 @@ export default async function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [site, services, clients, testimonials, faqs] = await Promise.all([
-    getSite(),
-    getItems("services"),
-    getItems("clients"),
-    getItems("testimonials"),
-    getItems("faqs"),
-  ]);
+  const [site, services, clients, testimonials, faqs, blog, jobs] = await Promise.all(
+    [
+      getSite(),
+      getItems("services"),
+      getItems("clients"),
+      getItems("testimonials"),
+      getItems("faqs"),
+      getPosts(1, 1), // NEW (blog): is there at least one post?
+      getJobs(), // NEW (careers)
+    ],
+  );
 
-  // CHANGED: a link appears only when its list has content
+  // A link appears only when its list has content
   const LINKS: string[][] = [
     ["/", "Home"],
     ["/about", "About us"],
     ...(services.length ? [["/services", "Services"]] : []),
     ...(clients.length ? [["/clients", "Clients"]] : []),
     ...(testimonials.length ? [["/testimonials", "Testimonials"]] : []),
+    ...(blog.posts.length ? [["/blog", "Blog"]] : []), // NEW (blog)
     ...(faqs.length ? [["/faq", "FAQs"]] : []),
-    ["/contact", "Contact"], // NEW, before ["/onboarding", "Get started"]
+    ...(jobs.length ? [["/careers", "Careers"]] : []), // NEW (careers)
+    ["/contact", "Contact"],
     ["/onboarding", "Get started"],
     ["/login", "Sign in"],
   ];

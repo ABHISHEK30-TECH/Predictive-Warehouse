@@ -21,6 +21,8 @@ const PUBLIC_PATHS = [
   "/testimonials",
   "/faq",
   "/contact",
+  "/blog", // NEW
+  "/careers", // NEW
 ]; // CHANGED
 
 function AppContent({ children }: { children: React.ReactNode }) {
