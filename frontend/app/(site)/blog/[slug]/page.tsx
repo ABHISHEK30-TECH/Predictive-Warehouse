@@ -34,3 +34,8 @@ export default async function BlogPostPage({
     </article>
   );
 }
+import { pageMeta } from "../../../../lib/seo";
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const p = await getPost(params.slug);
+  return p ? pageMeta(p.title, `/blog/${p.slug}`, p.excerpt, p.coverUrl) : {};
+}

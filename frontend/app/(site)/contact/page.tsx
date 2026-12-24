@@ -60,3 +60,6 @@ export default async function ContactPage() {
     </>
   );
 }
+
+import { pageMeta } from "../../../lib/seo";
+export const generateMetadata = () => pageMeta("Contact us", "/contact");

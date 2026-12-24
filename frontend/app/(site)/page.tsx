@@ -19,3 +19,6 @@ export default async function HomePage() {
     </>
   );
 }
+
+import { cmsMeta } from "../../lib/seo";
+export const generateMetadata = () => cmsMeta("home", "/");

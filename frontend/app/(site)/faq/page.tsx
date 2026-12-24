@@ -34,3 +34,5 @@ export default async function FaqPage() {
     </>
   );
 }
+import { pageMeta } from "../../../lib/seo";
+export const generateMetadata = () => pageMeta("FAQs", "/faq");

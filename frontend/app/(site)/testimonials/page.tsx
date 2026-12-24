@@ -16,3 +16,5 @@ export default async function TestimonialsPage() {
     </>
   );
 }
+import { pageMeta } from "../../../lib/seo";
+export const generateMetadata = () => pageMeta("Testimonials", "/testimonials");

@@ -25,3 +25,8 @@ export default async function JobPage({ params }: { params: { id: string } }) {
     </article>
   );
 }
+import { pageMeta } from "../../../../lib/seo";
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const j = await getJob(params.id);
+  return j ? pageMeta(j.title, `/careers/${j.id}`, j.description) : {};
+}

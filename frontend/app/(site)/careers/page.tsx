@@ -26,3 +26,5 @@ export default async function CareersPage() {
     </>
   );
 }
+import { pageMeta } from "../../../lib/seo";
+export const generateMetadata = () => pageMeta("Careers", "/careers");

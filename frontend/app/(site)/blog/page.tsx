@@ -59,3 +59,5 @@ export default async function BlogPage({
     </>
   );
 }
+import { pageMeta } from "../../../lib/seo";
+export const generateMetadata = () => pageMeta("Blog and insights", "/blog");

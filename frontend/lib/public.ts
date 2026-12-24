@@ -15,6 +15,7 @@ export type Page = {
   subtitle: string;
   heroImageUrl: string;
   sections: Section[];
+  seo?: { metaTitle: string; metaDescription: string }; // NEW
 };
 export type Site = {
   siteName: string;

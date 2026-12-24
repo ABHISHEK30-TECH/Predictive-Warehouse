@@ -19,3 +19,5 @@ export default async function ClientsPage() {
     </>
   );
 }
+import { pageMeta } from "../../../lib/seo";
+export const generateMetadata = () => pageMeta("Clients", "/clients");
