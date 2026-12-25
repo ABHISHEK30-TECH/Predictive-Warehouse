@@ -26,11 +26,14 @@ const onboardingRequestSchema = new Schema(
       type: String,
       enum: ["new", "contacted", "active", "suspended"],
       default: "new",
-    }, // NEW: "suspended"
+    },
 
-    userId: { type: Schema.Types.ObjectId, ref: "User" }, // NEW: login account created on activation
-    activatedBy: { type: Schema.Types.ObjectId, ref: "User" }, // NEW: Super Admin who activated it
-    activatedAt: { type: Date }, // NEW
+    userId: { type: Schema.Types.ObjectId, ref: "User" },
+    activatedBy: { type: Schema.Types.ObjectId, ref: "User" },
+    activatedAt: { type: Date },
+
+    // NEW: hashed visitor id, never sent to the browser
+    ipHash: { type: String, select: false },
   },
   { timestamps: true },
 );

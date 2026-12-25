@@ -10,7 +10,7 @@ import {
   authenticate,
   authorizeRoles,
   INTERNAL_ROLES,
-} from "./middleware/auth.js"; 
+} from "./middleware/auth.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -23,7 +23,7 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 import warehouseRoutes from "./routes/warehouseRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
-import onboardingRoutes from "./routes/onboarding.js"; 
+import onboardingRoutes from "./routes/onboarding.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import vendorRoutes from "./routes/vendorRoutes.js";
 import customerRoutes from "./routes/customerRoutes.js";
@@ -82,7 +82,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/onboarding", onboardingRoutes);
 
 // Role checks inside each route file still apply on top of this.
-const internalOnly = [authenticate, authorizeRoles(...INTERNAL_ROLES)]; 
+const internalOnly = [authenticate, authorizeRoles(...INTERNAL_ROLES)];
 app.use("/api/products", internalOnly, productRoutes);
 app.use("/api/inventory", internalOnly, inventoryRoutes);
 app.use("/api/forecasts", internalOnly, forecastingRoutes);
@@ -98,7 +98,6 @@ app.use("/api/vendor", vendorRoutes);
 app.use("/api/customer", customerRoutes);
 app.use("/api/public", publicRoutes);
 app.use("/api/cms", cmsRoutes);
-
 
 // 404 handler
 app.use((req, res) => {
@@ -119,7 +118,8 @@ async function startServer() {
     const { Product } = await import("./models/Product.js");
     const prodCount = await Product.countDocuments();
 
-    if (prodCount === 0) {
+    if (prodCount === 0 && process.env.AUTO_SEED === "true") {
+      // CHANGED
       console.log("[Startup] Empty database detected. Seeding...");
 
       const { seedDatabase } = await import("./jobs/seed.js");
