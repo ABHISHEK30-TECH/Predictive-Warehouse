@@ -1,50 +1,50 @@
-import { getSite, getItems, getPosts, safeUrl } from "../../lib/public"; // CHANGED 
-// (blog)
-import { getJobs } from "../../lib/careers"; // NEW
-
-
-const LEGAL = [
-  ["/privacy", "Privacy Policy"],
-  ["/terms", "Terms of Service"],
-];
+import { getSite, getItems, getPosts, safeUrl } from "../../lib/public";
+import { getJobs } from "../../lib/careers";
 
 export default async function SiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [site, services, clients, testimonials, faqs, blog, jobs] = await Promise.all(
-    [
+  const [site, services, clients, testimonials, faqs, blog, jobs] =
+    await Promise.all([
       getSite(),
       getItems("services"),
       getItems("clients"),
       getItems("testimonials"),
       getItems("faqs"),
-      getPosts(1, 1), // NEW (blog): is there at least one post?
-      getJobs(), // NEW (careers)
-    ],
-  );
+      getPosts(1, 1),
+      getJobs(),
+    ]);
 
-  // A link appears only when its list has content
+  // CHANGED: no "Home" or "FAQs" in the top menu
   const LINKS: string[][] = [
-    ["/", "Home"],
     ["/about", "About us"],
     ...(services.length ? [["/services", "Services"]] : []),
     ...(clients.length ? [["/clients", "Clients"]] : []),
     ...(testimonials.length ? [["/testimonials", "Testimonials"]] : []),
-    ...(blog.posts.length ? [["/blog", "Blog"]] : []), // NEW (blog)
-    ...(faqs.length ? [["/faq", "FAQs"]] : []),
-    ...(jobs.length ? [["/careers", "Careers"]] : []), // NEW (careers)
+    ...(blog.posts.length ? [["/blog", "Blog"]] : []),
+    ...(jobs.length ? [["/careers", "Careers"]] : []),
     ["/contact", "Contact"],
-    ["/onboarding", "Get started"],
     ["/login", "Sign in"],
+    ["/onboarding", "Get started"],
+  ];
+
+  const FOOTER_LINKS: string[][] = [
+    ...(faqs.length ? [["/faq", "FAQs"]] : []), // NEW
+    ["/privacy", "Privacy Policy"],
+    ["/terms", "Terms of Service"],
   ];
 
   const nav = LINKS.map(([href, label]) => (
     <a
       key={href}
       href={href}
-      className="py-2 font-medium text-slate-700 hover:text-brand-600"
+      className={
+        href === "/onboarding" // NEW: button style
+          ? "rounded-lg bg-slate-900 px-4 py-2 text-center font-medium text-white"
+          : "py-2 font-medium text-slate-700 hover:text-brand-600"
+      }
     >
       {label}
     </a>
@@ -64,8 +64,9 @@ export default async function SiteLayout({
             )}
             {site.siteName}
           </a>
-          <nav className="hidden gap-6 md:flex">{nav}</nav>
-          <details className="md:hidden">
+          {/* CHANGED: full menu from "lg" screens, so tablets don't get crowded */}
+          <nav className="hidden items-center gap-6 lg:flex">{nav}</nav>
+          <details className="lg:hidden">
             <summary className="cursor-pointer list-none rounded-md border px-3 py-1.5">
               Menu
             </summary>
@@ -94,8 +95,12 @@ export default async function SiteLayout({
             {site.address && <p>{site.address}</p>}
           </div>
           <div className="flex flex-col gap-1">
-            {LEGAL.map(([href, label]) => (
-              <a key={href} href={href} className="hover:text-white">
+            {FOOTER_LINKS.map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className="w-fit hover:text-light-white hover:underline underline-offset-4" // CHANGED
+              >
                 {label}
               </a>
             ))}
