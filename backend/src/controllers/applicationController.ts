@@ -135,6 +135,21 @@ export class ApplicationController {
     }
   }
 
+  // NEW: called once a day by Vercel Cron
+  public static async cleanup(req: Request, res: Response): Promise<void> {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+      return bad(res, 401, "Not allowed");
+    }
+    try {
+      await removeExpired();
+      res.status(200).json({ success: true });
+    } catch (err) {
+      console.error("Cleanup failed:", err);
+      bad(res, 500, "Cleanup failed");
+    }
+  }
+
   // HR only
   public static async list(_req: Request, res: Response): Promise<void> {
     try {

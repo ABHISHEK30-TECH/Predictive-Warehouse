@@ -17,6 +17,7 @@ router.get("/blog/:slug", BlogController.publicGet);
 router.get("/jobs", JobController.publicList); // NEW (careers)
 router.get("/jobs/:id", JobController.publicGet); // NEW (careers)
 router.post("/careers/apply", resumeUpload, ApplicationController.submit); // NEW
+router.get("/cron/cleanup", ApplicationController.cleanup); // NEW
 router.post("/contact", EnquiryController.submit);
 
 export default router;
