@@ -10,7 +10,7 @@ export function HeroBar({
   subtitle: string;
 }) {
   return (
-    <section className="bg-slate-950 text-white">
+    <section className="bg-ocean-800 text-white">
       <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
         <h1 className="text-4xl font-bold sm:text-5xl">{title}</h1>
         <p className="mt-4 max-w-prose text-lg text-slate-300">{subtitle}</p>

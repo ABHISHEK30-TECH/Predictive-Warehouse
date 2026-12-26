@@ -17,7 +17,6 @@ export default async function SiteLayout({
       getJobs(),
     ]);
 
-  // CHANGED: no "Home" or "FAQs" in the top menu
   const LINKS: string[][] = [
     ["/about", "About us"],
     ...(services.length ? [["/services", "Services"]] : []),
@@ -31,7 +30,7 @@ export default async function SiteLayout({
   ];
 
   const FOOTER_LINKS: string[][] = [
-    ...(faqs.length ? [["/faq", "FAQs"]] : []), // NEW
+    ...(faqs.length ? [["/faq", "FAQs"]] : []),
     ["/privacy", "Privacy Policy"],
     ["/terms", "Terms of Service"],
   ];
@@ -41,9 +40,9 @@ export default async function SiteLayout({
       key={href}
       href={href}
       className={
-        href === "/onboarding" // NEW: button style
-          ? "rounded-lg bg-slate-900 px-4 py-2 text-center font-medium text-white"
-          : "py-2 font-medium text-slate-700 hover:text-brand-600"
+        href === "/onboarding"
+          ? "rounded-[10px] bg-ocean-600 px-4 py-2 text-center font-bold text-white hover:bg-ocean-700" // CHANGED
+          : "py-2 font-medium text-ocean-900 hover:text-ocean-600" // CHANGED
       }
     >
       {label}
@@ -54,7 +53,10 @@ export default async function SiteLayout({
     <div className="flex min-h-screen flex-col bg-white">
       <header className="border-b border-slate-200">
         <div className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <a href="/" className="flex items-center gap-2 text-lg font-bold">
+          <a
+            href="/"
+            className="flex items-center gap-2 text-lg font-bold text-ocean-900" // CHANGED
+          >
             {safeUrl(site.logoUrl) && (
               <img
                 src={site.logoUrl}
@@ -64,7 +66,6 @@ export default async function SiteLayout({
             )}
             {site.siteName}
           </a>
-          {/* CHANGED: full menu from "lg" screens, so tablets don't get crowded */}
           <nav className="hidden items-center gap-6 lg:flex">{nav}</nav>
           <details className="lg:hidden">
             <summary className="cursor-pointer list-none rounded-md border px-3 py-1.5">
@@ -79,7 +80,8 @@ export default async function SiteLayout({
 
       <div className="flex-1">{children}</div>
 
-      <footer className="bg-slate-900 text-slate-300">
+      <footer className="bg-ocean-950 text-slate-300">
+        {/* CHANGED */}
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-3">
           <div>
             <p className="font-bold text-white">{site.siteName}</p>
@@ -99,7 +101,7 @@ export default async function SiteLayout({
               <a
                 key={href}
                 href={href}
-                className="w-fit hover:text-light-white hover:underline underline-offset-4" // CHANGED
+                className="w-fit underline-offset-4 hover:text-white hover:underline" // CHANGED
               >
                 {label}
               </a>
@@ -112,7 +114,7 @@ export default async function SiteLayout({
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  className="capitalize hover:text-white"
+                  className="w-fit capitalize underline-offset-4 hover:text-white hover:underline" // CHANGED
                 >
                   {name}
                 </a>
@@ -120,7 +122,8 @@ export default async function SiteLayout({
           </div>
         </div>
         {site.footerText && (
-          <p className="border-t border-slate-800 px-5 py-4 text-center text-sm">
+          <p className="border-t border-white/10 px-5 py-4 text-center text-sm">
+            {/* CHANGED */}
             {site.footerText}
           </p>
         )}
