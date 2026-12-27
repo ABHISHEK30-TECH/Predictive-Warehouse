@@ -43,23 +43,30 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {page.sections.map((s, i) => (
-        <section key={i} className={i % 2 ? "bg-ocean-50" : "bg-white"}>
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
-            <div>
-              <h2 className="mb-5 text-3xl font-bold text-ocean-900">
-                {s.heading}
-              </h2>
-              <Prose text={s.body} />
-            </div>
-            <img
-              src={safeUrl(s.imageUrl) || PHOTO}
-              alt=""
-              className={`h-80 w-full rounded-2xl object-cover shadow-xl ${s.imagePosition === "left" ? "md:order-first" : ""}`}
-            />
-          </div>
-        </section>
-      ))}
+      {page.sections
+        .filter((s) => s.heading || s.body)
+        .map(
+          (
+            s,
+            i, // CHANGED
+          ) => (
+            <section key={i} className={i % 2 ? "bg-ocean-50" : "bg-white"}>
+              <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
+                <div>
+                  <h2 className="mb-5 text-3xl font-bold text-ocean-900">
+                    {s.heading}
+                  </h2>
+                  <Prose text={s.body} />
+                </div>
+                <img
+                  src={safeUrl(s.imageUrl) || PHOTO}
+                  alt=""
+                  className={`h-80 w-full rounded-2xl object-cover shadow-xl ${s.imagePosition === "left" ? "md:order-first" : ""}`}
+                />
+              </div>
+            </section>
+          ),
+        )}
 
       <section className="bg-slate-50">
         <div className="mx-auto max-w-6xl px-5 py-20">

@@ -13,7 +13,17 @@ export function PageView({
 }) {
   return (
     <>
-      <section className="bg-ocean-800 text-white">
+      <section
+        className="bg-ocean-800 bg-cover bg-center text-white"
+        style={
+          actions // NEW: background photo on the Home page only
+            ? {
+                backgroundImage:
+                  "linear-gradient(rgba(11,42,74,0.82), rgba(11,42,74,0.82)), url('/images/services-hero.webp')",
+              }
+            : undefined
+        }
+      >
         {/* CHANGED */}
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:py-24 lg:grid-cols-2 lg:items-center">
           <div>
