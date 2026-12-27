@@ -1,5 +1,6 @@
 import { getSite, getItems, getPosts, safeUrl } from "../../lib/public";
 import { getJobs } from "../../lib/careers";
+import { NavLink } from "../../components/public/NavLink"; // NEW
 
 export default async function SiteLayout({
   children,
@@ -35,19 +36,20 @@ export default async function SiteLayout({
     ["/terms", "Terms of Service"],
   ];
 
-  const nav = LINKS.map(([href, label]) => (
-    <a
-      key={href}
-      href={href}
-      className={
-        href === "/onboarding"
-          ? "rounded-[10px] bg-ocean-600 px-4 py-2 text-center font-bold text-white hover:bg-ocean-700" // CHANGED
-          : "py-2 font-medium text-ocean-900 hover:text-ocean-600" // CHANGED
-      }
-    >
-      {label}
-    </a>
-  ));
+  // CHANGED: "Get started" stays a button, other links show the active line
+  const nav = LINKS.map(([href, label]) =>
+    href === "/onboarding" ? (
+      <a
+        key={href}
+        href={href}
+        className="rounded-[10px] bg-ocean-600 px-4 py-2 text-center font-bold text-white hover:bg-ocean-700"
+      >
+        {label}
+      </a>
+    ) : (
+      <NavLink key={href} href={href} label={label} />
+    ),
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
