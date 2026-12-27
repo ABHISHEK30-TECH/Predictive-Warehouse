@@ -41,17 +41,17 @@ export const Sidebar: React.FC = () => {
   ];
 
   return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 text-slate-200 flex flex-col shrink-0 min-h-screen">
+    <aside className="w-64 bg-ocean-950 border-r border-slate-800 text-slate-200 flex flex-col shrink-0 min-h-screen">
       {/* Brand Header */}
       <div className="h-16 flex items-center px-6 gap-3 border-b border-slate-800">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-700 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-teal-500/20">
           <Package className="w-5 h-5" />
         </div>
         <div>
           <span className="font-bold text-white tracking-tight text-sm block">
             Acme Stockline
           </span>
-          <span className="text-[10px] text-blue-400 font-medium tracking-wider uppercase block">
+          <span className="text-[10px] text-teal-400 font-medium tracking-wider uppercase block">
             Warehouse ERP Intel
           </span>
         </div>
@@ -88,7 +88,7 @@ export const Sidebar: React.FC = () => {
               href={item.href}
               className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
+                  ? "bg-teal-700 text-white shadow-md shadow-teal-700/30"
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
               }`}
             >

@@ -22,7 +22,7 @@ export function PasswordInput({ className, ...props }: PasswordInputProps) {
         type={visible ? "text" : "password"}
         className={twMerge(
           // The last class hides the "reveal" button that Microsoft Edge adds, so there is only one eye
-          "w-full pl-10 pr-11 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition [&::-ms-reveal]:hidden",
+          "w-full pl-10 pr-11 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition [&::-ms-reveal]:hidden",
           className,
         )}
       />
@@ -31,7 +31,7 @@ export function PasswordInput({ className, ...props }: PasswordInputProps) {
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute right-3 top-2.5 p-1 rounded-md text-slate-400 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="absolute right-3 top-2.5 p-1 rounded-md text-slate-400 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
       >
         {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
       </button>

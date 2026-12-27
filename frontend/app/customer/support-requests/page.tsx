@@ -26,7 +26,7 @@ import {
 } from "../../../components/ui";
 
 const inputClass =
-  "w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white";
+  "w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white";
 
 const FILTERS: { label: string; value: "" | SupportStatus }[] = [
   { label: "All", value: "" },
@@ -278,8 +278,8 @@ export default function CustomerSupportPage() {
                     </p>
                   </div>
                   {item.adminResponse ? (
-                    <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl">
-                      <div className="text-[10px] uppercase tracking-wide text-blue-500 mb-1">
+                    <div className="p-4 bg-teal-50 border border-teal-100 rounded-xl">
+                      <div className="text-[10px] uppercase tracking-wide text-teal-500 mb-1">
                         Reply from support · {formatDate(item.respondedAt)}
                       </div>
                       <p className="text-slate-800 whitespace-pre-wrap break-words">

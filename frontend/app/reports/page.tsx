@@ -128,7 +128,7 @@ export default function ReportsPage() {
           onClick={() => setActiveReportTab('inventory')}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition ${
             activeReportTab === 'inventory'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
+              ? 'bg-teal-700 text-white shadow-md shadow-teal-500/20'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
@@ -138,7 +138,7 @@ export default function ReportsPage() {
           onClick={() => setActiveReportTab('stockout')}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition ${
             activeReportTab === 'stockout'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
+              ? 'bg-teal-700 text-white shadow-md shadow-teal-500/20'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
@@ -148,7 +148,7 @@ export default function ReportsPage() {
           onClick={() => setActiveReportTab('purchaseOrders')}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition ${
             activeReportTab === 'purchaseOrders'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
+              ? 'bg-teal-700 text-white shadow-md shadow-teal-500/20'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
@@ -158,7 +158,7 @@ export default function ReportsPage() {
 
       {loading ? (
         <div className="p-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">
-          <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-600 mb-2" />
+          <RefreshCw className="w-5 h-5 animate-spin mx-auto text-teal-700 mb-2" />
           <span>Compiling enterprise analytical models...</span>
         </div>
       ) : activeReportTab === 'inventory' ? (
@@ -188,7 +188,7 @@ export default function ReportsPage() {
               <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
                 Tracked Product SKUs
               </span>
-              <p className="text-2xl font-bold text-blue-600 mt-1">
+              <p className="text-2xl font-bold text-teal-700 mt-1">
                 {inventoryReport?.summary?.totalProducts} SKUs
               </p>
               <span className="text-xs text-slate-500 font-medium">Active operational catalog</span>
@@ -214,7 +214,7 @@ export default function ReportsPage() {
                       fontSize: '12px',
                     }}
                   />
-                  <Bar dataKey="value" name="Valuation ($)" fill="#3b82f6" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="value" name="Valuation ($)" fill="#14b8a6" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -279,8 +279,8 @@ export default function ReportsPage() {
               <p className="text-2xl font-bold text-amber-700 mt-1">{stockoutReport?.summary?.high}</p>
             </div>
             <div className="bg-white p-4 rounded-2xl border border-slate-200">
-              <span className="text-[11px] font-semibold text-blue-600 uppercase">Medium Risk</span>
-              <p className="text-2xl font-bold text-blue-700 mt-1">{stockoutReport?.summary?.medium}</p>
+              <span className="text-[11px] font-semibold text-teal-700 uppercase">Medium Risk</span>
+              <p className="text-2xl font-bold text-teal-800 mt-1">{stockoutReport?.summary?.medium}</p>
             </div>
             <div className="bg-white p-4 rounded-2xl border border-slate-200">
               <span className="text-[11px] font-semibold text-slate-500 uppercase">Total Reorder Units Req.</span>
@@ -312,7 +312,7 @@ export default function ReportsPage() {
                       </td>
                       <td className="py-3 px-3 text-center font-bold text-slate-800">{r.daysUntilStockout} days</td>
                       <td className="py-3 px-3 text-center text-slate-600">{r.leadTimeDays} days</td>
-                      <td className="py-3 px-3 text-center font-bold text-blue-600">
+                      <td className="py-3 px-3 text-center font-bold text-teal-700">
                         +{r.recommendedReorderQuantity}
                       </td>
                       <td className="py-3 px-3 text-center">
@@ -378,7 +378,7 @@ export default function ReportsPage() {
                 <tbody className="divide-y divide-slate-100">
                   {poReport?.orders?.map((po: any) => (
                     <tr key={po._id} className="hover:bg-slate-50 transition">
-                      <td className="py-3 px-4 font-mono font-bold text-blue-600">{po.purchaseOrderNumber}</td>
+                      <td className="py-3 px-4 font-mono font-bold text-teal-700">{po.purchaseOrderNumber}</td>
                       <td className="py-3 px-4 font-semibold text-slate-800">{po.supplierId?.name}</td>
                       <td className="py-3 px-3 text-right font-bold text-slate-900">
                         ${po.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}

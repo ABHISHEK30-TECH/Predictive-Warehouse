@@ -119,7 +119,7 @@ export default function DashboardPage() {
             className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 transition shadow-xs"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-blue-600" : "text-slate-500"}`}
+              className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-teal-700" : "text-slate-500"}`}
             />
             <span>Refresh Telemetry</span>
           </button>
@@ -166,7 +166,7 @@ export default function DashboardPage() {
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
               Catalog SKUs
             </span>
-            <Boxes className="w-4 h-4 text-blue-500" />
+            <Boxes className="w-4 h-4 text-teal-500" />
           </div>
           <p className="text-2xl font-bold text-slate-900 tracking-tight">
             {kpis?.totalProducts || 0}
@@ -241,7 +241,7 @@ export default function DashboardPage() {
           </p>
           <Link
             href="/purchase-orders"
-            className="text-[11px] text-blue-600 font-medium hover:underline mt-1 block"
+            className="text-[11px] text-teal-700 font-medium hover:underline mt-1 block"
           >
             Review Approval &rarr;
           </Link>
@@ -253,7 +253,7 @@ export default function DashboardPage() {
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
               Pre-Approved Vendors
             </span>
-            <Truck className="w-4 h-4 text-blue-500" />
+            <Truck className="w-4 h-4 text-teal-500" />
           </div>
           <p className="text-2xl font-bold text-slate-900 tracking-tight">
             {kpis?.activeSuppliers || 0}
@@ -283,7 +283,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/forecasting"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1"
+              className="text-xs font-semibold text-teal-700 hover:text-teal-800 flex items-center gap-1"
             >
               Explore All Forecasts <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
@@ -300,8 +300,8 @@ export default function DashboardPage() {
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -332,7 +332,7 @@ export default function DashboardPage() {
                   type="monotone"
                   dataKey="predicted"
                   name="Predicted Daily Demand"
-                  stroke="#2563eb"
+                  stroke="#0f766e"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#colorPredicted)"
@@ -430,7 +430,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/stockout"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+              className="text-xs font-semibold text-teal-700 hover:text-teal-800"
             >
               View All &rarr;
             </Link>
@@ -504,7 +504,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/purchase-orders"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+              className="text-xs font-semibold text-teal-700 hover:text-teal-800"
             >
               Manage Orders &rarr;
             </Link>
@@ -531,7 +531,7 @@ export default function DashboardPage() {
                       <td className="py-3">
                         <Link
                           href={`/purchase-orders/${po._id}`}
-                          className="font-semibold text-blue-600 hover:underline"
+                          className="font-semibold text-teal-700 hover:underline"
                         >
                           {po.purchaseOrderNumber}
                         </Link>
@@ -546,7 +546,7 @@ export default function DashboardPage() {
                         <span
                           className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
                             po.status === "APPROVED"
-                              ? "bg-blue-100 text-blue-700"
+                              ? "bg-teal-100 text-teal-800"
                               : po.status === "SUBMITTED"
                                 ? "bg-purple-100 text-purple-700"
                                 : po.status === "PENDING_APPROVAL"

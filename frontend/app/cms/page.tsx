@@ -21,7 +21,7 @@ export default function CmsOverview() {
       ) : (
         <Link
           href="/cms/settings"
-          className="block max-w-sm rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-300"
+          className="block max-w-sm rounded-xl border border-slate-200 bg-white p-5 hover:border-teal-300"
         >
           <div className="font-semibold text-slate-900">Site settings</div>
           <p className="mt-1 text-xs text-slate-500">

@@ -22,7 +22,7 @@ import {
 type Mode = "accept" | "reject" | "ship" | null;
 
 const inputClass =
-  "w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white";
+  "w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white";
 
 export default function VendorOrderDetailPage() {
   const params = useParams<{ id: string }>();

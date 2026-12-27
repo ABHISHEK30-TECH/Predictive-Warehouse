@@ -57,7 +57,7 @@ const STATUS_TONE: Record<AccountStatus, Tone> = {
 };
 
 const selectClass =
-  "px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500";
+  "px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500";
 
 // The roles that can be given from this page (the backend checks the same rules)
 function roleOptions(current: UserRole, iAmSuperAdmin: boolean): UserRole[] {
@@ -215,7 +215,7 @@ function UsersList() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search name or email, then press Enter"
-            className="pl-9 pr-3 py-2 w-72 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="pl-9 pr-3 py-2 w-72 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
         </form>
       </div>
@@ -274,7 +274,7 @@ function UsersList() {
                           onChange={(e) =>
                             changeRole(u, e.target.value as UserRole)
                           }
-                          className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
                         >
                           {roleOptions(u.role, iAmSuperAdmin).map((r) => (
                             <option key={r} value={r}>

@@ -91,7 +91,7 @@ function OrdersList() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by PO number"
-            className="pl-9 pr-3 py-2 w-56 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="pl-9 pr-3 py-2 w-56 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
         </form>
       </div>
@@ -121,7 +121,7 @@ function OrdersList() {
                   <td className="px-4 py-3">
                     <Link
                       href={`/vendor/purchase-orders/${o._id}`}
-                      className="font-semibold text-blue-600 hover:underline"
+                      className="font-semibold text-teal-700 hover:underline"
                     >
                       {o.purchaseOrderNumber}
                     </Link>

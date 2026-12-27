@@ -86,7 +86,7 @@ const blank: Form = {
   visible: true,
 };
 const input =
-  "w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500";
+  "w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500";
 
 export default function ContentManager() {
   const { kind } = useParams<{ kind: string }>();
@@ -217,7 +217,7 @@ export default function ContentManager() {
       {editing && (
         <form
           onSubmit={save}
-          className="space-y-4 rounded-xl border border-blue-200 bg-white p-5"
+          className="space-y-4 rounded-xl border border-teal-200 bg-white p-5"
         >
           <label className="block">
             <span className="text-xs font-medium text-slate-700">
@@ -341,7 +341,7 @@ export default function ContentManager() {
               type="button"
               aria-label="Edit"
               onClick={() => startEdit(it)}
-              className="p-1.5 text-blue-700"
+              className="p-1.5 text-teal-800"
             >
               <Pencil className="h-4 w-4" />
             </button>

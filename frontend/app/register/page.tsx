@@ -35,7 +35,7 @@ const steps = [
 ];
 
 const inputBase =
-  "h-12 w-full rounded-xl border border-slate-200 bg-blue-50 text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/30";
+  "h-12 w-full rounded-xl border border-slate-200 bg-teal-50 text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/30";
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
@@ -75,7 +75,7 @@ export default function RegisterPage() {
 
         <div className="relative z-10 flex h-full flex-col justify-between px-14 py-12 xl:px-20">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-700">
               <Package className="h-6 w-6" />
             </div>
             <span className="text-lg font-semibold">Acme Stockline</span>
@@ -84,20 +84,20 @@ export default function RegisterPage() {
           <div className="max-w-xl">
             <h1 className="text-5xl font-bold leading-[1.1] tracking-tight xl:text-6xl">
               Join your warehouse team on{" "}
-              <span className="text-blue-500">one smart platform.</span>
+              <span className="text-teal-500">one smart platform.</span>
             </h1>
             <p className="mt-6 max-w-md text-xl leading-snug text-slate-100">
               Request staff access and start working with live stock, forecasts
               and orders.
             </p>
-            <div className="mt-8 h-1 w-16 rounded bg-blue-500" />
+            <div className="mt-8 h-1 w-16 rounded bg-teal-500" />
 
             <ol className="mt-8 space-y-5">
               {steps.map(({ icon: Icon, title, text }, i) => (
                 <li key={title} className="flex items-center gap-4">
-                  <div className="relative flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-blue-900/70 ring-1 ring-white/10">
+                  <div className="relative flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-teal-900/70 ring-1 ring-white/10">
                     <Icon className="h-5 w-5 text-white" />
-                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-xs font-bold">
+                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-teal-500 text-xs font-bold">
                       {i + 1}
                     </span>
                   </div>
@@ -117,12 +117,12 @@ export default function RegisterPage() {
       {/* RIGHT: register card */}
       <section className="relative flex items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
         {/* Soft decorative circles */}
-        <div className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-blue-200/40" />
-        <div className="pointer-events-none absolute -bottom-40 right-20 h-96 w-96 rounded-full bg-blue-300/30" />
+        <div className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-teal-200/40" />
+        <div className="pointer-events-none absolute -bottom-40 right-20 h-96 w-96 rounded-full bg-teal-300/30" />
 
-        <div className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-xl shadow-blue-900/10 sm:p-10">
+        <div className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-xl shadow-teal-900/10 sm:p-10">
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-700">
               <Package className="h-7 w-7 text-white" />
             </div>
             <h2 className="mt-4 text-2xl font-bold text-slate-900">
@@ -231,8 +231,8 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div className="flex gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-sm text-slate-700">
-              <ShieldCheck className="mt-0.5 h-5 w-5 flex-none text-blue-600" />
+            <div className="flex gap-3 rounded-xl border border-teal-100 bg-teal-50/60 p-4 text-sm text-slate-700">
+              <ShieldCheck className="mt-0.5 h-5 w-5 flex-none text-teal-700" />
               <p>
                 New accounts start with the Inventory Staff role and must be
                 approved by an administrator before the first sign-in.
@@ -251,7 +251,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-700 disabled:opacity-60"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 font-semibold text-white shadow-lg shadow-teal-700/30 transition hover:bg-teal-800 disabled:opacity-60"
             >
               {loading ? "Sending request..." : "Request Account"}
               {!loading && <ArrowRight className="h-4 w-4" />}
@@ -262,7 +262,7 @@ export default function RegisterPage() {
             Already have credentials?{" "}
             <Link
               href="/login"
-              className="font-semibold text-blue-600 underline hover:text-blue-700"
+              className="font-semibold text-teal-700 underline hover:text-teal-800"
             >
               Sign in
             </Link>

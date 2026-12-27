@@ -92,11 +92,11 @@ export const Navbar: React.FC = () => {
         <button
           onClick={handleRunReorderSweep}
           disabled={isReordering}
-          className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-all shadow-xs disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-all shadow-xs disabled:opacity-50"
           title="Run instantaneous inventory scan and generate PO draft recommendations"
         >
           <Sparkles
-            className={`w-3.5 h-3.5 ${isReordering ? "animate-spin text-blue-600" : "text-blue-600"}`}
+            className={`w-3.5 h-3.5 ${isReordering ? "animate-spin text-teal-700" : "text-teal-700"}`}
           />
           <span>
             {isReordering ? "Evaluating Inventory..." : "Trigger Reorder Scan"}
@@ -127,7 +127,7 @@ export const Navbar: React.FC = () => {
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllRead}
-                    className="text-[11px] font-medium text-blue-600 hover:text-blue-800"
+                    className="text-[11px] font-medium text-teal-700 hover:text-teal-800"
                   >
                     Mark all read
                   </button>
@@ -143,14 +143,14 @@ export const Navbar: React.FC = () => {
                     <div
                       key={n._id}
                       className={`p-3 text-xs transition-colors ${
-                        n.read ? "bg-white" : "bg-blue-50/50 font-medium"
+                        n.read ? "bg-white" : "bg-teal-50/50 font-medium"
                       }`}
                     >
                       <div className="flex items-start gap-2">
                         {n.type === "ALERT" ? (
                           <AlertOctagon className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
                         ) : (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-500 shrink-0 mt-0.5" />
                         )}
                         <div>
                           <p className="text-slate-800 font-semibold text-xs">
@@ -163,7 +163,7 @@ export const Navbar: React.FC = () => {
                             <Link
                               href={n.link}
                               onClick={() => setShowNotifications(false)}
-                              className="text-blue-600 hover:underline text-[11px] font-semibold mt-1 inline-block"
+                              className="text-teal-700 hover:underline text-[11px] font-semibold mt-1 inline-block"
                             >
                               Review &rarr;
                             </Link>
@@ -191,7 +191,7 @@ export const Navbar: React.FC = () => {
           {/* NEW: every internal user can change their own password */}
           <Link
             href="/account"
-            className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+            className="p-1.5 text-slate-400 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors"
             title="Account & password"
           >
             <KeyRound className="w-4 h-4" />

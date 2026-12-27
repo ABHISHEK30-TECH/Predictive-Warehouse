@@ -88,7 +88,7 @@ export default function BlogList() {
               <Link
                 href={`/cms/blog/${p.id}`}
                 aria-label="Edit"
-                className="p-1.5 text-blue-700"
+                className="p-1.5 text-teal-800"
               >
                 <Pencil className="h-4 w-4" />
               </Link>

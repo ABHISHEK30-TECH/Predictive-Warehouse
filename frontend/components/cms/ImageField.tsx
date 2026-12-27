@@ -4,7 +4,7 @@ import React, { useRef, useState } from "react";
 import { api, getErrorMessage } from "../../services/api";
 
 const inputClass =
-  "w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500";
+  "w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500";
 
 // Uploads straight to Cloudinary with a signature from our backend
 export function ImageField(props: {

@@ -174,7 +174,7 @@ export default function JobsPage() {
               </Badge>
               <button
                 type="button"
-                className="text-sm text-blue-700"
+                className="text-sm text-teal-800"
                 onClick={() => {
                   const { id, ...rest } = job;
                   setEditId(id);

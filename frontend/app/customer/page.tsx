@@ -90,7 +90,7 @@ export default function CustomerOverviewPage() {
             </dl>
             <Link
               href="/customer/profile"
-              className="inline-block mt-4 text-xs font-semibold text-blue-600 hover:underline"
+              className="inline-block mt-4 text-xs font-semibold text-teal-700 hover:underline"
             >
               View and edit contact details
             </Link>

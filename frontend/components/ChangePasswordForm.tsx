@@ -135,7 +135,7 @@ export function ChangePasswordForm() {
         <button
           type="submit"
           disabled={saving}
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/20 transition disabled:opacity-50"
+          className="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs rounded-xl shadow-lg shadow-teal-700/20 transition disabled:opacity-50"
         >
           {saving ? "Saving..." : "Change password"}
         </button>

@@ -7,7 +7,7 @@ export function AuthBackdrop() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
       {/* Soft glows in two corners */}
-      <div className="absolute -top-40 -left-40 h-[28rem] w-[28rem] rounded-full bg-blue-600/25 blur-3xl" />
+      <div className="absolute -top-40 -left-40 h-[28rem] w-[28rem] rounded-full bg-teal-700/25 blur-3xl" />
       <div className="absolute -bottom-48 -right-32 h-[30rem] w-[30rem] rounded-full bg-indigo-500/20 blur-3xl" />
 
       {/* A faint grid */}

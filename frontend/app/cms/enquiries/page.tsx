@@ -74,7 +74,7 @@ export default function EnquiriesPage() {
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${filter === f ? "bg-blue-600 text-white" : "bg-white border border-slate-200"}`}
+            className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${filter === f ? "bg-teal-700 text-white" : "bg-white border border-slate-200"}`}
           >
             {f}
           </button>

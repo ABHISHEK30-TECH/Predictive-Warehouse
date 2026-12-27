@@ -21,7 +21,7 @@ const BADGE_TONES: Record<Tone, string> = {
   green: "bg-emerald-50 text-emerald-700 border-emerald-200",
   amber: "bg-amber-50 text-amber-700 border-amber-200",
   red: "bg-rose-50 text-rose-700 border-rose-200",
-  blue: "bg-blue-50 text-blue-700 border-blue-200",
+  blue: "bg-teal-50 text-teal-800 border-teal-200",
   slate: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
@@ -29,7 +29,7 @@ const ICON_TONES: Record<Tone, string> = {
   green: "bg-emerald-50 text-emerald-600",
   amber: "bg-amber-50 text-amber-600",
   red: "bg-rose-50 text-rose-600",
-  blue: "bg-blue-50 text-blue-600",
+  blue: "bg-teal-50 text-teal-700",
   slate: "bg-slate-100 text-slate-500",
 };
 
@@ -224,7 +224,7 @@ export function CredentialsModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
             <KeyRound className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-bold text-slate-900">{title}</h2>

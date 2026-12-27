@@ -166,7 +166,7 @@ export default function SuppliersPage() {
           {hasRole('Admin', 'Warehouse Manager') && (
             <button
               onClick={handleOpenAdd}
-              className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-md shadow-blue-600/20 transition"
+              className="flex items-center gap-2 px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg shadow-md shadow-teal-700/20 transition"
             >
               <Plus className="w-4 h-4" />
               <span>Enroll Supplier</span>
@@ -179,7 +179,7 @@ export default function SuppliersPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {loading ? (
           <div className="col-span-3 py-12 text-center text-slate-400">
-            <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-600 mb-2" />
+            <RefreshCw className="w-5 h-5 animate-spin mx-auto text-teal-700 mb-2" />
             <span>Loading industrial suppliers...</span>
           </div>
         ) : (
@@ -218,7 +218,7 @@ export default function SuppliersPage() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => handleOpenEdit(sup)}
-                    className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                    className="p-1.5 text-slate-400 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition"
                     title="Edit supplier"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -388,7 +388,7 @@ export default function SuppliersPage() {
                     type="checkbox"
                     checked={formData.approved}
                     onChange={(e) => setFormData({ ...formData, approved: e.target.checked })}
-                    className="rounded text-blue-600"
+                    className="rounded text-teal-700"
                   />
                   <span className="font-semibold text-slate-700">Pre-Approved for Automated POs</span>
                 </label>
@@ -407,7 +407,7 @@ export default function SuppliersPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl"
+                  className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-xl"
                 >
                   Save Supplier
                 </button>
