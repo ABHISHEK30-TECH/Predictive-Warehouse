@@ -10,6 +10,7 @@ import {
   Package,
   Mail,
   ArrowRight,
+  ArrowLeft, // NEW
   BarChart3,
   TrendingUp,
   ShoppingCart,
@@ -88,7 +89,7 @@ function LoginForm() {
             </div>
 
             <h2 className="text-xl xl:text-2xl font-bold tracking-tight">
-              Warehouse Intel Agent
+              Acme Stockline
             </h2>
           </div>
 
@@ -152,18 +153,19 @@ function LoginForm() {
 
         {/* Login card */}
         <div className="relative z-10 w-full max-w-[516px] bg-white/95 rounded-[20px] shadow-[0_18px_50px_rgba(30,64,175,0.12)] border border-white p-8 sm:p-9">
-          {/* Logo and title */}
+          {/* CHANGED: welcome heading */}
           <div className="text-center mb-9">
-            <div className="w-[68px] h-[68px] bg-blue-600 rounded-[20px] flex items-center justify-center text-white mx-auto shadow-lg shadow-blue-500/25 mb-5">
+            {/* The logo shows only on small screens, where the left side is hidden */}
+            <div className="lg:hidden w-[68px] h-[68px] bg-blue-600 rounded-[20px] flex items-center justify-center text-white mx-auto shadow-lg shadow-blue-500/25 mb-5">
               <Package className="w-9 h-9" />
             </div>
 
-            <h1 className="text-[25px] font-bold text-slate-900 tracking-tight">
-              Warehouse Intel Agent
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+              Welcome back
             </h1>
 
             <p className="text-sm text-slate-500 mt-2">
-              Predictive Stockout & Automated Reordering Portal
+              Sign in to your account to continue.
             </p>
           </div>
 
@@ -219,7 +221,7 @@ function LoginForm() {
                 placeholder="Enter your password"
               />
 
-               <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-slate-600">
                 Forgot your password? Ask your administrator to reset it.
               </p>
             </div>
@@ -257,6 +259,15 @@ function LoginForm() {
                 Get started
               </Link>
             </p>
+
+            {/* NEW: way back to the public website */}
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to website
+            </Link>
           </div>
         </div>
       </section>

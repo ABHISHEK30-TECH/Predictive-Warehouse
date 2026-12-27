@@ -1,6 +1,7 @@
 import { getSite, getItems, getPosts, safeUrl } from "../../lib/public";
 import { getJobs } from "../../lib/careers";
 import { NavLink } from "../../components/public/NavLink"; // NEW
+import { SiteFooter } from "../../components/public/SiteFooter"; // NEW
 
 export default async function SiteLayout({
   children,
@@ -82,54 +83,7 @@ export default async function SiteLayout({
 
       <div className="flex-1">{children}</div>
 
-      <footer className="bg-ocean-950 text-slate-300">
-        {/* CHANGED */}
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-3">
-          <div>
-            <p className="font-bold text-white">{site.siteName}</p>
-            <p className="mt-2">{site.tagline}</p>
-          </div>
-          <div className="space-y-1">
-            {site.contactEmail && (
-              <p>
-                <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
-              </p>
-            )}
-            {site.contactPhone && <p>{site.contactPhone}</p>}
-            {site.address && <p>{site.address}</p>}
-          </div>
-          <div className="flex flex-col gap-1">
-            {FOOTER_LINKS.map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="w-fit underline-offset-4 hover:text-white hover:underline" // CHANGED
-              >
-                {label}
-              </a>
-            ))}
-            {Object.entries(site.social)
-              .filter(([, url]) => safeUrl(url))
-              .map(([name, url]) => (
-                <a
-                  key={name}
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-fit capitalize underline-offset-4 hover:text-white hover:underline" // CHANGED
-                >
-                  {name}
-                </a>
-              ))}
-          </div>
-        </div>
-        {site.footerText && (
-          <p className="border-t border-white/10 px-5 py-4 text-center text-sm">
-            {/* CHANGED */}
-            {site.footerText}
-          </p>
-        )}
-      </footer>
+      <SiteFooter site={site} pages={LINKS} legal={FOOTER_LINKS} />
     </div>
   );
 }

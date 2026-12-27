@@ -58,7 +58,7 @@ export function buttonClass(
   return clsx(
     "px-3 py-1.5 text-[11px] font-semibold rounded-lg border transition disabled:opacity-50 disabled:cursor-not-allowed",
     variant === "primary" &&
-      "bg-blue-600 hover:bg-blue-700 text-white border-blue-600",
+      "bg-ocean-600 hover:bg-ocean-700 text-white border-ocean-600", // CHANGED
     variant === "secondary" &&
       "bg-white hover:bg-slate-50 text-slate-700 border-slate-200",
     variant === "danger" &&

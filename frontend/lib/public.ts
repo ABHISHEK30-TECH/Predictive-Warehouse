@@ -44,7 +44,7 @@ async function read<T>(path: string): Promise<T | null> {
 export async function getSite(): Promise<Site> {
   const s = await read<Site>("/public/site");
   return {
-    siteName: s?.siteName || "Warehouse Intel Agent",
+    siteName: s?.siteName || "Acme Stockline",
     tagline:
       s?.tagline ||
       "Predictive stockout alerts and automated reordering for warehouses.",

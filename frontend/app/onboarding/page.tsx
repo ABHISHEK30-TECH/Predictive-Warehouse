@@ -5,9 +5,9 @@ import OnboardingForm from "./OnboardingForm";
 import styles from "./onboarding.module.css";
 
 export const metadata: Metadata = {
-  title: "Get started | Stockout Agent",
+  title: "Get started | Acme Stockline",
   description:
-    "Set up your warehouse with Stockout Agent and see which items will run out before they do.",
+    "Set up your warehouse with Acme Stockline and see which items will run out before they do.",
 };
 
 const CAPABILITIES = [
@@ -53,7 +53,7 @@ export default function OnboardingPage() {
     <div className={styles.page}>
       <header className={styles.top}>
         <div className={styles.topInner}>
-          <span className={styles.brand}>Stockout Agent</span>
+          <span className={styles.brand}>Acme Stockline</span>
           <Link href="/login" className={styles.topLink}>
             Sign in
           </Link>
@@ -68,7 +68,7 @@ export default function OnboardingPage() {
                 Know which items will run out, and when.
               </h1>
               <p className={styles.lead}>
-                Stockout Agent watches your inventory, forecasts demand for the
+                Acme Stockline watches your inventory, forecasts demand for the
                 next 14 days, and drafts the reorder before you reach safety
                 stock.
               </p>

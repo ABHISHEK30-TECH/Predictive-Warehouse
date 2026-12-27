@@ -5,7 +5,7 @@ import { SITE_URL } from "../lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Predictive Warehouse Stockout & Reordering Agent",
+  title: "Acme Stockline",
   description:
     "Warehouse inventory platform with demand forecasting, stockout risk prediction and purchase order approvals.",
 };

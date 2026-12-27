@@ -49,7 +49,7 @@ export const Sidebar: React.FC = () => {
         </div>
         <div>
           <span className="font-bold text-white tracking-tight text-sm block">
-            STOCKOUT AGENT
+            Acme Stockline
           </span>
           <span className="text-[10px] text-blue-400 font-medium tracking-wider uppercase block">
             Warehouse ERP Intel

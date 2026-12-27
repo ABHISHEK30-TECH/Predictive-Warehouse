@@ -78,7 +78,7 @@ export default function RegisterPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
               <Package className="h-6 w-6" />
             </div>
-            <span className="text-lg font-semibold">Warehouse Intel Agent</span>
+            <span className="text-lg font-semibold">Acme Stockline</span>
           </div>
 
           <div className="max-w-xl">

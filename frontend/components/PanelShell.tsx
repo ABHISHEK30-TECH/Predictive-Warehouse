@@ -42,8 +42,8 @@ export function PanelShell({
     clsx(
       "flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition",
       active
-        ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-        : "text-slate-300 hover:bg-slate-800 hover:text-white",
+        ? "bg-ocean-600 text-white shadow-lg shadow-black/20" // CHANGED
+        : "text-slate-300 hover:bg-white/10 hover:text-white", // CHANGED
     );
 
   return (
@@ -58,13 +58,15 @@ export function PanelShell({
 
       <aside
         className={clsx(
-          "fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-slate-900 transition-transform lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-ocean-950 transition-transform lg:translate-x-0", // CHANGED
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800">
+        {/* CHANGED: border colour */}
+        <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+            {/* CHANGED: logo colours */}
+            <div className="w-9 h-9 bg-ocean-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-black/30">
               <Package className="w-5 h-5" />
             </div>
             <div>
@@ -72,7 +74,7 @@ export function PanelShell({
                 {panelName}
               </div>
               <div className="text-[10px] text-slate-400">
-                Warehouse Intel Agent
+                Acme Stockline
               </div>
             </div>
           </div>
@@ -103,7 +105,8 @@ export function PanelShell({
           })}
         </nav>
 
-        <div className="px-3 py-4 border-t border-slate-800 space-y-1">
+        {/* CHANGED: border colour */}
+        <div className="px-3 py-4 border-t border-white/10 space-y-1">
           <Link
             href={accountHref}
             onClick={() => setOpen(false)}
