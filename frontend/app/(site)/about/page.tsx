@@ -3,7 +3,7 @@ import { getPage, safeUrl } from "../../../lib/public";
 import { Prose } from "../../../components/public/Prose";
 import { cmsMeta } from "../../../lib/seo";
 
-const PHOTO = "/images/services-hero.webp";
+const PHOTO = "/images/hero-about.jpg";
 
 const STEPS = [
   {
@@ -28,9 +28,9 @@ export default async function AboutPage() {
   return (
     <>
       <section
-        className="bg-ocean-800 bg-cover bg-center text-white"
+        className="bg-forest bg-cover bg-[center_30%] text-white" // CHANGED
         style={{
-          backgroundImage: `linear-gradient(rgba(11,42,74,0.78), rgba(11,42,74,0.78)), url('${PHOTO}')`,
+          backgroundImage: `linear-gradient(to right, rgba(27,52,36,0.9), rgba(27,52,36,0.35)), url('${PHOTO}')`, // CHANGED
         }}
       >
         <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
@@ -45,28 +45,23 @@ export default async function AboutPage() {
 
       {page.sections
         .filter((s) => s.heading || s.body)
-        .map(
-          (
-            s,
-            i, // CHANGED
-          ) => (
-            <section key={i} className={i % 2 ? "bg-ocean-50" : "bg-white"}>
-              <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
-                <div>
-                  <h2 className="mb-5 text-3xl font-bold text-ocean-900">
-                    {s.heading}
-                  </h2>
-                  <Prose text={s.body} />
-                </div>
-                <img
-                  src={safeUrl(s.imageUrl) || PHOTO}
-                  alt=""
-                  className={`h-80 w-full rounded-2xl object-cover shadow-xl ${s.imagePosition === "left" ? "md:order-first" : ""}`}
-                />
+        .map((s, i) => (
+          <section key={i} className={i % 2 ? "bg-ocean-50" : "bg-white"}>
+            <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
+              <div>
+                <h2 className="mb-5 text-3xl font-bold text-ocean-900">
+                  {s.heading}
+                </h2>
+                <Prose text={s.body} />
               </div>
-            </section>
-          ),
-        )}
+              <img
+                src={safeUrl(s.imageUrl) || PHOTO}
+                alt=""
+                className={`h-80 w-full rounded-2xl object-cover shadow-xl ${s.imagePosition === "left" ? "md:order-first" : ""}`}
+              />
+            </div>
+          </section>
+        ))}
 
       <section className="bg-slate-50">
         <div className="mx-auto max-w-6xl px-5 py-20">
@@ -92,21 +87,29 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-ocean-900 px-5 py-16 text-center text-white">
-        <h2 className="text-3xl font-bold">Want to know more?</h2>
-        <p className="mt-3 text-slate-200">
+      <section
+        className="border-t border-forest/15 bg-white px-5 py-16 text-center text-forest" // CHANGED
+      >
+        <h2
+          className="text-3xl font-bold text-forest" // CHANGED
+        >
+          Want to know more?
+        </h2>
+        <p
+          className="mt-3 text-forest" // CHANGED
+        >
           Tell us about your warehouse, or ask a question.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <a
             href="/onboarding"
-            className="rounded-[10px] bg-ocean-600 px-6 py-3 font-bold hover:bg-ocean-700"
+            className="rounded-[10px] bg-coral px-6 py-3 font-bold text-ink hover:brightness-95" // CHANGED
           >
             Get started
           </a>
           <a
             href="/contact"
-            className="rounded-[10px] border border-white/40 px-6 py-3 font-semibold hover:bg-white/10"
+            className="rounded-[10px] border border-forest px-6 py-3 font-semibold text-forest transition hover:bg-forest hover:text-white" // CHANGED
           >
             Contact us
           </a>

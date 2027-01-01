@@ -1,4 +1,20 @@
 /** @type {import('tailwindcss').Config} */
+
+// CHANGED: one green scale, used for every old blue and teal name
+const green = {
+  50: "#EAF2EC",
+  100: "#D5E5D9",
+  200: "#B4CFBC",
+  300: "#8AB397",
+  400: "#5C9070",
+  500: "#3A7050",
+  600: "#23452F",
+  700: "#1B3725",
+  800: "#23452F",
+  900: "#1A3524",
+  950: "#14281B",
+};
+
 module.exports = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,31 +25,33 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: "#eef6ff",
-          100: "#d9ecff",
-          200: "#bce0ff",
-          300: "#8eccff",
-          400: "#59b0fc",
-          500: "#3291f7",
-          600: "#1d73eb",
-          700: "#165bc6",
-          800: "#174da0",
-          900: "#18427f",
-        },
+        brand: green, // CHANGED
+        ocean: green, // CHANGED
+        blue: green, // CHANGED
+        indigo: green, // CHANGED
+        teal: { 400: "#FF7A59" }, // CHANGED: footer icons become coral
+        // CHANGED: greys become warm cream and dark green
         slate: {
-          850: "#151e2e",
-          950: "#0a0f1d",
+          50: "#F5EDDC",
+          100: "#EEE4D0",
+          200: "#E2D6BD",
+          300: "#CDBFA3",
+          400: "#8F9385",
+          500: "#5F6B5F",
+          600: "#4A584C",
+          700: "#354638",
+          800: "#23452F",
+          850: "#1C3826",
+          900: "#14281B",
+          950: "#0E1C13",
         },
-        // NEW: Design A (public website)
-        ocean: {
-          50: "#e6f6f4",
-          600: "#0f766e",
-          700: "#115e59",
-          800: "#0b3a5e",
-          900: "#0b2a4a",
-          950: "#072840",
-        },
+        forest: "#23452F",
+        cream: "#F5EDDC",
+        coral: "#FF7A59",
+        ink: "#14281B",
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
     },
   },

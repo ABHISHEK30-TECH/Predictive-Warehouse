@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { Fraunces } from "next/font/google"; // CHANGED
 import "./globals.css";
 import { AppShell } from "../components/AppShell";
 import { SITE_URL } from "../lib/seo";
+
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display" }); // CHANGED
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -16,7 +19,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={display.variable}>
+      {" "}
+      {/* CHANGED */}
       <body>
         <AppShell>{children}</AppShell>
       </body>

@@ -20,10 +20,10 @@ export default async function ServicesPage() {
     <>
       {/* NEW: banner with background photo */}
       <section
-        className="bg-ocean-800 bg-cover bg-center text-white"
+        className="bg-forest bg-cover bg-[center_30%] text-white" // CHANGED
         style={{
           backgroundImage:
-            "linear-gradient(rgba(11,42,74,0.75), rgba(11,42,74,0.75)), url('/images/services-hero.webp')",
+            "linear-gradient(to right, rgba(27,52,36,0.9), rgba(27,52,36,0.35)), url('/images/hero-services.jpg')", // CHANGED
         }}
       >
         <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
@@ -98,24 +98,27 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <section className="bg-ocean-900 text-white">
+      <section className="border-t border-forest/15 bg-white text-forest">
+        {/* CHANGED (line above) */}
         <div className="mx-auto max-w-3xl px-5 py-16 text-center">
-          <h2 className="text-3xl font-bold">
+          <h2 className="text-3xl font-bold text-forest">
+            {/* CHANGED (line above) */}
             Ready to plan your stock better?
           </h2>
-          <p className="mt-3 text-slate-200">
+          <p className="mt-3 text-forest">
+            {/* CHANGED (line above) */}
             Send us your details, or ask us a question first.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
               href="/onboarding"
-              className="rounded-[10px] bg-ocean-600 px-6 py-3 font-bold text-white hover:bg-ocean-700"
+              className="rounded-[10px] bg-coral px-6 py-3 font-bold text-ink hover:brightness-95" // CHANGED
             >
               Get started
             </a>
             <a
               href="/contact"
-              className="rounded-[10px] border border-white/40 px-6 py-3 font-semibold hover:bg-white/10"
+              className="rounded-[10px] border border-forest px-6 py-3 font-semibold text-forest transition hover:bg-forest hover:text-white" // CHANGED
             >
               Contact us
             </a>

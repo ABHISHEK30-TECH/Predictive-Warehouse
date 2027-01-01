@@ -244,7 +244,7 @@ function LoginForm() {
               Need a staff account?{" "}
               <Link
                 href="/register"
-                className="text-blue-600 font-semibold underline hover:text-blue-700"
+                className="text-blue-600 font-semibold underline-offset-4 hover:underline hover:text-blue-700" // CHANGED
               >
                 Request one
               </Link>
@@ -254,19 +254,19 @@ function LoginForm() {
               New customer?{" "}
               <Link
                 href="/onboarding"
-                className="text-blue-600 font-semibold underline hover:text-blue-700"
+                className="text-blue-600 font-semibold underline-offset-4 hover:underline hover:text-blue-700"
               >
                 Get started
               </Link>
             </p>
 
-            {/* NEW: way back to the public website */}
+            {/* Back to the public website */}
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
+              className="flex items-center justify-center gap-2 text-sm font-semibold text-blue-600 underline-offset-4 hover:text-blue-700 hover:underline" // CHANGED
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to website
+              <span>Back to website</span>
             </Link>
           </div>
         </div>

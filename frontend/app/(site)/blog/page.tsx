@@ -7,7 +7,7 @@ import {
 import { Empty } from "../../../components/public/ItemSections";
 import { pageMeta } from "../../../lib/seo";
 
-const PHOTO = "/images/services-hero.webp";
+const PHOTO = "/images/hero-blog.jpg";
 
 function Card({ p }: { p: PostSummary }) {
   return (
@@ -50,9 +50,9 @@ export default async function BlogPage({
   return (
     <>
       <section
-        className="bg-ocean-800 bg-cover bg-center text-white"
+        className="bg-forest bg-cover bg-[center_30%] text-white" // CHANGED
         style={{
-          backgroundImage: `linear-gradient(rgba(11,42,74,0.78), rgba(11,42,74,0.78)), url('${PHOTO}')`,
+          backgroundImage: `linear-gradient(to right, rgba(27,52,36,0.9), rgba(27,52,36,0.35)), url('${PHOTO}')`, // CHANGED
         }}
       >
         <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">

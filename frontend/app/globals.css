@@ -4,13 +4,18 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    --background: 41 56% 91%; /* CHANGED */
+    --foreground: 137 33% 12%; /* CHANGED */
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased selection:bg-blue-500 selection:text-white;
+    @apply bg-cream text-ink antialiased selection:bg-coral selection:text-ink; /* CHANGED */
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1,
+  h2 {
+    @apply font-display; /* CHANGED: serif headings everywhere */
   }
 }
 
@@ -23,11 +28,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #cdbfa3; /* CHANGED */
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #23452f; /* CHANGED */
 }
 
 /* Glassmorphism and Card Styling */
@@ -37,6 +42,6 @@
 .card-hover:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 10px 25px -5px rgba(15, 23, 42, 0.08),
-    0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    0 10px 25px -5px rgba(35, 69, 47, 0.12),
+    /* CHANGED */ 0 8px 10px -6px rgba(35, 69, 47, 0.06); /* CHANGED */
 }
