@@ -1,17 +1,16 @@
-/* Tokens (same navy / blue / red family as the dashboard) */
+/* CHANGED: forest, cream and coral tokens */
 .page {
-  --navy: #0b1437;
-  --navy-2: #111d4a;
-  --blue: #2563eb;
-  --blue-dark: #1d4ed8;
-  --red: #e11d48;
-  --paper: #f6f8fc;
+  --forest: #23452f;
+  --forest-dark: #15281c;
+  --cream: #f5eddc;
+  --coral: #ff7a59;
+  --red: #b42318;
   --white: #ffffff;
-  --muted: #52608a;
-  --line: #dbe2f1;
+  --muted: #55645a;
+  --line: #e3d9c2;
 
-  background: var(--paper);
-  color: var(--navy);
+  background: var(--white); /* CHANGED */
+  color: var(--forest-dark); /* CHANGED */
   min-height: 100vh;
   line-height: 1.55;
 }
@@ -20,15 +19,15 @@
 .page button:focus-visible,
 .page input:focus-visible,
 .page select:focus-visible {
-  outline: 3px solid #93c5fd;
+  outline: 3px solid var(--forest); /* CHANGED */
   outline-offset: 2px;
 }
 
-/* Top bar */
+/* Top bar (CHANGED) */
 .top {
-  background: var(--navy);
-  color: var(--white);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--cream);
+  color: var(--forest);
+  border-bottom: 1px solid var(--line);
 }
 .topInner {
   max-width: 1120px;
@@ -44,19 +43,18 @@
   letter-spacing: -0.01em;
 }
 .topLink {
-  color: #cbd7ff;
+  color: var(--forest); /* CHANGED */
   text-decoration: none;
   font-weight: 600;
 }
 .topLink:hover {
-  color: var(--white);
   text-decoration: underline;
 }
 
-/* Hero */
+/* Hero (CHANGED) */
 .hero {
-  background: var(--navy);
-  color: var(--white);
+  background: var(--cream);
+  color: var(--forest);
 }
 .heroInner {
   max-width: 1120px;
@@ -69,14 +67,14 @@
 }
 .h1 {
   font-size: clamp(2.25rem, 4.6vw, 3.6rem);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  font-weight: 800;
+  line-height: 1.1; /* CHANGED */
+  letter-spacing: -0.02em;
+  font-weight: 600; /* CHANGED */
   margin: 0 0 20px;
 }
 .lead {
   font-size: 1.125rem;
-  color: #c4d0f5;
+  color: var(--forest); /* CHANGED */
   max-width: 46ch;
   margin: 0 0 32px;
 }
@@ -92,19 +90,19 @@
 .btnQuiet {
   font: inherit;
   font-weight: 700;
-  border-radius: 8px;
+  border-radius: 10px; /* CHANGED */
   padding: 12px 22px;
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
 }
 .btnPrimary {
-  background: var(--blue);
-  color: var(--white);
+  background: var(--coral); /* CHANGED */
+  color: var(--forest-dark); /* CHANGED */
 }
 .btnPrimary:hover {
-  background: var(--blue-dark);
+  filter: brightness(0.95); /* CHANGED */
 }
 .btnPrimary:disabled {
   opacity: 0.6;
@@ -112,11 +110,12 @@
 }
 .btnGhost {
   background: transparent;
-  color: var(--white);
-  border-color: rgba(255, 255, 255, 0.35);
+  color: var(--forest); /* CHANGED */
+  border-color: var(--forest); /* CHANGED */
 }
 .btnGhost:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--forest); /* CHANGED */
+  color: var(--cream); /* CHANGED */
 }
 .btnQuiet {
   background: transparent;
@@ -124,16 +123,16 @@
   border-color: var(--line);
 }
 .btnQuiet:hover {
-  color: var(--navy);
-  border-color: var(--muted);
+  color: var(--forest);
+  border-color: var(--forest);
 }
 
-/* Chart (the one memorable element) */
+/* Chart (CHANGED) */
 .chartFigure {
   margin: 0;
-  background: var(--navy-2);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
+  background: var(--white);
+  border: 4px solid var(--forest);
+  box-shadow: 14px 14px 0 var(--coral);
   padding: 20px 20px 14px;
 }
 .chart {
@@ -144,7 +143,7 @@
 .chartCaption {
   margin-top: 8px;
   font-size: 0.875rem;
-  color: #9fb0dc;
+  color: var(--muted); /* CHANGED */
 }
 .draw {
   stroke-dasharray: 1;
@@ -173,7 +172,7 @@
   padding: 80px 0;
 }
 .sectionAlt {
-  background: var(--white);
+  background: var(--cream); /* CHANGED */
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -186,10 +185,11 @@
   font-size: clamp(1.6rem, 3vw, 2.1rem);
   letter-spacing: -0.02em;
   line-height: 1.15;
+  color: var(--forest); /* CHANGED */
   margin: 0 0 32px;
 }
 
-/* Capabilities as ruled rows (a list of facts, not a card grid) */
+/* Capabilities */
 .capabilities {
   margin: 0;
 }
@@ -213,7 +213,7 @@
   max-width: 60ch;
 }
 
-/* Steps (a real sequence, so numbers are meaningful) */
+/* Steps */
 .steps {
   list-style: none;
   margin: 0;
@@ -223,7 +223,7 @@
   gap: 24px;
 }
 .step {
-  border-top: 3px solid var(--blue);
+  border-top: 3px solid var(--forest); /* CHANGED */
   padding-top: 16px;
 }
 .stepNum {
@@ -232,7 +232,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--navy);
+  background: var(--forest); /* CHANGED */
   color: var(--white);
   font-weight: 700;
   font-size: 0.875rem;
@@ -262,7 +262,9 @@
 .formCard {
   background: var(--white);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-top: 4px solid var(--forest); /* CHANGED */
+  border-radius: 10px; /* CHANGED */
+  box-shadow: 0 10px 30px rgba(35, 69, 47, 0.1); /* CHANGED */
   padding: 28px;
 }
 .formHeading {
@@ -286,7 +288,7 @@
   border-radius: 2px;
 }
 .progressOn {
-  background: var(--blue);
+  background: var(--forest); /* CHANGED */
 }
 .progressOff {
   background: var(--line);
@@ -309,9 +311,9 @@
 .field input,
 .field select {
   font: inherit;
-  color: var(--navy);
+  color: var(--forest-dark); /* CHANGED */
   background: var(--white);
-  border: 1px solid #b9c4de;
+  border: 1px solid #b8b09c; /* CHANGED */
   border-radius: 8px;
   padding: 11px 12px;
   width: 100%;
@@ -322,7 +324,7 @@
 }
 .fieldError,
 .formError {
-  color: #be123c;
+  color: var(--red); /* CHANGED */
   font-size: 0.9rem;
   margin: 0;
 }
@@ -343,14 +345,19 @@
   overflow: hidden;
 }
 
-/* Footer */
+/* Footer (CHANGED) */
 .footer {
   padding: 32px 0 48px;
-  color: var(--muted);
+  background: var(--forest-dark);
+  color: var(--cream);
 }
 .footer a {
-  color: var(--blue-dark);
+  color: var(--coral);
   font-weight: 600;
+  text-underline-offset: 4px; /* CHANGED: removed the permanent underline */
+}
+.footer a:hover {
+  text-decoration: underline; /* CHANGED: underline only on hover */
 }
 
 /* Responsive */

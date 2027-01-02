@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fraunces } from "next/font/google"; // CHANGED
+import { getSite, safeUrl } from "../../lib/public"; // CHANGED
 import ForecastChart from "./ForecastChart";
 import OnboardingForm from "./OnboardingForm";
 import styles from "./onboarding.module.css";
+
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display" }); // CHANGED
 
 export const metadata: Metadata = {
   title: "Get started | Acme Stockline",
@@ -48,23 +52,40 @@ const STEPS = [
   },
 ];
 
-export default function OnboardingPage() {
+// CHANGED: async, so it can load the logo
+export default async function OnboardingPage() {
+  const site = await getSite(); // CHANGED
+
   return (
-    <div className={styles.page}>
+    <div className={`${display.variable} ${styles.page}`}>
+      {" "}
+      {/* CHANGED */}
       <header className={styles.top}>
         <div className={styles.topInner}>
-          <span className={styles.brand}>Acme Stockline</span>
+          {/* CHANGED: logo and name, styled like the other pages */}
+          <Link
+            href="/"
+            className="flex items-center gap-2 font-display text-xl font-semibold text-forest"
+          >
+            <img
+              src={safeUrl(site.logoUrl) || "/images/logo.svg"}
+              alt=""
+              className="h-10 w-10 object-contain"
+            />
+            {site.siteName}
+          </Link>
           <Link href="/login" className={styles.topLink}>
             Sign in
           </Link>
         </div>
       </header>
-
       <main>
         <section className={styles.hero}>
           <div className={styles.heroInner}>
             <div className={styles.heroText}>
-              <h1 className={styles.h1}>
+              <h1 className={`${styles.h1} font-display`}>
+                {" "}
+                {/* CHANGED */}
                 Know which items will run out, and when.
               </h1>
               <p className={styles.lead}>
@@ -87,7 +108,11 @@ export default function OnboardingPage() {
 
         <section className={styles.section} aria-labelledby="what-heading">
           <div className={styles.inner}>
-            <h2 id="what-heading" className={styles.h2}>
+            {/* CHANGED: heading font */}
+            <h2
+              id="what-heading"
+              className={`${styles.h2} font-display font-semibold`}
+            >
               What your team gets
             </h2>
             <dl className={styles.capabilities}>
@@ -107,7 +132,11 @@ export default function OnboardingPage() {
           aria-labelledby="how-heading"
         >
           <div className={styles.inner}>
-            <h2 id="how-heading" className={styles.h2}>
+            {/* CHANGED: heading font */}
+            <h2
+              id="how-heading"
+              className={`${styles.h2} font-display font-semibold`}
+            >
               How onboarding works
             </h2>
             <ol className={styles.steps}>
@@ -129,7 +158,11 @@ export default function OnboardingPage() {
         >
           <div className={`${styles.inner} ${styles.startGrid}`}>
             <div>
-              <h2 id="start-heading" className={styles.h2}>
+              {/* CHANGED: heading font */}
+              <h2
+                id="start-heading"
+                className={`${styles.h2} font-display font-semibold`}
+              >
                 Request your workspace
               </h2>
               <p className={styles.sideText}>
@@ -145,7 +178,6 @@ export default function OnboardingPage() {
           </div>
         </section>
       </main>
-
       <footer className={styles.footer}>
         <div className={styles.inner}>
           Already have an account? <Link href="/login">Sign in</Link>
