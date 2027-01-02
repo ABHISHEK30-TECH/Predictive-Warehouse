@@ -63,19 +63,14 @@ export function PageView({
           </div>
           {hero && (
             <div className="relative mx-auto mb-6 w-[calc(100%-1rem)] max-w-[500px]">
-              {" "}
-              {/* CHANGED */}
-              <div className="absolute inset-0 translate-x-4 translate-y-4 bg-coral" />{" "}
-              {/* CHANGED */}
+              <div className="absolute inset-0 translate-x-4 translate-y-4 bg-coral" />
               <img
                 src={hero}
                 alt=""
-                className="relative aspect-square w-full border-4 border-forest object-cover" // CHANGED
+                className="relative aspect-square w-full border-4 border-forest object-cover"
               />
               {actions && (
                 <div className="absolute -bottom-2 left-4 max-w-[260px] bg-cream p-4 shadow-xl">
-                  {" "}
-                  {/* CHANGED */}
                   <p className="font-display text-lg font-semibold">
                     Stay ahead of stockouts
                   </p>
@@ -91,8 +86,12 @@ export function PageView({
 
       {page.sections.map((s, i) => (
         <section key={i} className={i % 2 ? "bg-cream" : "bg-white"}>
-          <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-16 md:flex-row md:items-center">
-            <div className="flex-1">
+          {/* SPACING CHANGE: equal columns when there is an image */}
+          <div
+            className={`mx-auto grid max-w-6xl gap-12 px-5 py-16 md:items-center ${safeUrl(s.imageUrl) ? "md:grid-cols-2" : ""}`}
+          >
+            {/* SPACING CHANGE */}
+            <div className="min-w-0">
               {s.heading && (
                 <h2 className="mb-4 font-display text-3xl font-semibold text-forest">
                   {s.heading}
@@ -131,7 +130,8 @@ export function PageView({
               <img
                 src={s.imageUrl}
                 alt=""
-                className={`w-full rounded-[10px] md:w-2/5 ${s.imagePosition === "left" ? "md:order-first" : ""}`}
+                // SPACING CHANGE: fill the column with the same shape
+                className={`aspect-[3/2] w-full rounded-[10px] object-cover ${s.imagePosition === "left" ? "md:order-first" : ""}`}
               />
             )}
           </div>
